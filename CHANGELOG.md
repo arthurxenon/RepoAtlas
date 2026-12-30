@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0a2 (unreleased)
+
+- Added the [experimental symbol graph](docs/call-graph.md), Python queries, call metrics and separate resolved and expanded recursion analysis.
+- Added optional `symbols` and `calls` JSON commands and tracked heritage subjects and TypeScript implements clauses.
+
 ## 0.2.0a1 (unreleased)
 
 - Added [experimental symbol resolution](docs/symbols.md) for Python, JavaScript and TypeScript through `repoatlas.analyzer.analyze_symbols`.

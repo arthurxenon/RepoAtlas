@@ -22,7 +22,7 @@ The ordinary `analyze(root, max_files)`, CLI and HTTP endpoints keep schema 1 an
 4. The existing file resolvers supply import destinations. Python matches statement and alias metadata. JS/TS matches source positions and rejects ambiguous file choices. Each unit links its exports and applies deferred writes and scope directives.
 5. The buffered references now have complete enclosing tables, including later bindings. Reads, calls, construction, inheritance and selected writes remain distinct.
 6. Lookup walks outward, then follows only matching imports and exports. A visited set limits each traversal to 64 distinct export states and breaks cycles. Member chains over 64 components are unsupported. There is no repository-wide name search.
-7. Serialization produces flat tables. Follow scope parents to the nearest owner for a caller or lexical context. No call graph is generated.
+7. Serialization produces flat tables. Follow scope parents to the nearest owner for a caller or lexical context. The optional [graph builder](call-graph.md) consumes this index separately. In alpha.2 heritage references include the derived declaration ID in `subject` and TS `implements` has its own reference kind.
 
 ## Document version 1
 

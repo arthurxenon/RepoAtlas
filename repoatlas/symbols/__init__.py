@@ -30,8 +30,8 @@ class Scope:
                 self.unit.exports[public].append((None, name))
         return uid
 
-    def ref(self, name, pos, kind="read", dynamic=False):
-        self.unit.refs.append((self, name, pos, kind, dynamic))
+    def ref(self, name, pos, kind="read", dynamic=False, subject=None):
+        self.unit.refs.append((self, name, pos, kind, dynamic, subject))
 
     def enclosing(self):
         scope = self.parent
@@ -178,7 +178,7 @@ class Index:
                 weak = True
         return ids, weak
 
-    def resolve(self, scope, name, pos, kind, dynamic):
+    def resolve(self, scope, name, pos, kind, dynamic, subject):
         head, *rest = name.split(".")
         base = scope.lookup(head)
         ids, weak = set(), True
@@ -188,17 +188,18 @@ class Index:
                     ids, _ = self.bound(base.receiver[1], rest[0], rest[1:], set())
             elif head != "this":
                 ids, weak = self.bound(base, head, rest, set())
-        if kind in ("call", "new", "inherits", "extends_type"):
+        if kind in ("call", "new", "inherits", "extends_type", "implements"):
             for uid in tuple(ids):
                 symbol = self.units[uid.rsplit("#", 1)[0]].symbols[uid]
                 if (symbol["kind"] in ("parameter", "variable", "enum")
-                        or kind != "extends_type" and symbol["kind"] in ("interface", "type")
+                        or kind not in ("extends_type", "implements") and symbol["kind"] in ("interface", "type")
                         or kind == "new" and symbol["kind"] in ("arrow", "method")
                         or kind == "inherits" and self.units[symbol["file"]].python
                         and symbol["kind"] != "class"):
                     ids.remove(uid)
         status = "unresolved" if not ids else "candidate" if weak or len(ids) > 1 else "resolved"
-        return dict(file=scope.unit.path, scope=scope.id, name=name, line=pos[0],
+        return dict(**({"subject": subject} if subject else {}),
+                    file=scope.unit.path, scope=scope.id, name=name, line=pos[0],
                     column=pos[1], kind=kind, status=status, targets=sorted(ids))
 
     def finish(self, sources, resolved):

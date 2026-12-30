@@ -85,9 +85,9 @@ def dotted(n):
         return base + "." + text(field(n, "property"))
 
 
-def expression(s, n, kind):
+def expression(s, n, kind, subject=None):
     name = dotted(n)
-    s.ref(name or "<dynamic>", pos(n), kind, not name)
+    s.ref(name or "<dynamic>", pos(n), kind, not name, subject)
     if not name:
         if n.type == "member_expression":
             walk(s, field(n, "object"))
@@ -126,8 +126,12 @@ def definition(s, n, kind, exported, label=None):
             for base in child.named_children:
                 if base.type == "extends_clause":
                     base = field(base, "value")
-                if base and base.type not in ("implements_clause", "type_arguments"):
-                    expression(s, base, "extends_type" if kind == "interface" else "inherits")
+                if base and base.type == "implements_clause":
+                    for item in base.named_children:
+                        expression(s, item, "implements", uid)
+                elif base and base.type != "type_arguments":
+                    relation = "extends_type" if kind == "interface" else "inherits"
+                    expression(s, base, relation, uid)
     if block := field(n, "body"):
         walk(body, block)
 
