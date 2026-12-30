@@ -51,7 +51,7 @@ class Visitor(ast.NodeVisitor):
     def visit_ClassDef(self, node):
         child = Visitor(self.definition(node, "class"))
         for base in node.bases:
-            self.expression(base, "inherits")
+            self.expression(base, "inherits", child.scope.owner)
         for keyword in node.keywords:
             self.visit(keyword)
         for item in node.body:
@@ -142,9 +142,9 @@ class Visitor(ast.NodeVisitor):
         else:
             self.visit(node.value)
 
-    def expression(self, node, kind):
+    def expression(self, node, kind, subject=None):
         name = _dotted(node)
-        self.scope.ref(name or "<dynamic>", pos(node), kind, not name)
+        self.scope.ref(name or "<dynamic>", pos(node), kind, not name, subject)
         if not name:
             if isinstance(node, ast.Attribute):
                 self.visit(node.value)

@@ -20,15 +20,19 @@ def measure(root, scan):
     return elapsed
 
 
+def generate(root, count):
+    for i in range(count // 2):
+        (root / f"p{i}.py").write_text(
+            f"from p{(i+1) % (count//2)} import f as g\ndef f(x): return g(x)\n")
+        (root / f"j{i}.ts").write_text(
+            f"import {{f as g}} from './j{(i+1) % (count//2)}'; export function f(x:number){{return g(x)}}")
+
+
 if __name__ == "__main__":
     for count in (20, 2000):
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for i in range(count // 2):
-                (root / f"p{i}.py").write_text(
-                    f"from p{(i+1) % (count//2)} import f as g\ndef f(x): return g(x)\n")
-                (root / f"j{i}.ts").write_text(
-                    f"import {{f as g}} from './j{(i+1) % (count//2)}'; export function f(x:number){{return g(x)}}")
+            generate(root, count)
             scans = [analyze]
             if "--baseline" not in sys.argv:
                 from repoatlas.analyzer import analyze_symbols
