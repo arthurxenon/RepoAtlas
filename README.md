@@ -80,11 +80,18 @@ It is built for understanding unfamiliar repositories, reviewing AI-generated co
 
 ## Quick start
 
-For **0.2.0b1** install this checkout with `python -m pip install .` and run
+For the **unreleased 0.2.0rc1** install or upgrade this checkout with `python -m pip install --upgrade .` and run
 `repoatlas serve .`. Select a file or symbol and choose **Impact Analysis ·
 Dependency Path**. Inspect upstream callers, follow downstream imports, or
 export chains with source locations. See [limits and Python API](docs/impact.md).
 Published alpha packages predate these tools.
+
+To test a locally built wheel, run
+`python -m pip install --upgrade dist/repoatlas_local-0.2.0rc1-py3-none-any.whl`
+and `repoatlas doctor`. Export the index with `repoatlas symbols . -o symbols.json`
+or the call graph with `repoatlas calls . -o calls.json`.
+
+![Shortest candidate and fully resolved static route](docs/assets/impact-rc.png)
 
 
 Requires **Python 3.10+**. Install in a virtual environment so the CLI and native language grammars use the same interpreter. Git is optional for analysis.
@@ -203,7 +210,7 @@ python -m pip check
 - [x] Type-only dependency classification and cycle detection
 - [x] Overview, File graph, Hierarchical, Matrix and Focus visualization
 - [x] Installable alpha packages, environment diagnostics and local preferences
-- [x] Scope-aware resolution and interactive symbol neighborhoods (development 0.2.0b1)
+- [x] Scope-aware resolution and interactive symbol neighborhoods (development 0.2.0rc1)
 - [x] Bounded dependency paths, impact analysis and recursion diagnostics
 - [ ] Extended TypeScript configuration and monorepo support
 - [ ] Architecture snapshots, comparison and rules

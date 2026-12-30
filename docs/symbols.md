@@ -53,7 +53,10 @@ This is a lexical approximation. There is no control-flow ordering, definite ass
 
 ## Validation
 
-Run `python -m unittest discover -s tests`. The baseline had 45 passing tests. The alpha has 63, including 18 symbol tests. The two existing server version assertions now require 0.2.0a1. New cases also compare ordinary report fields and repeat scans for deterministic IDs.
+Run `python -m unittest discover -s tests` with installed grammars.
+Direct JS class calls without new are unresolved. Python writes to dotted
+attributes weaken calls through the same binding and spelling. Aliases,
+runtime mutation, decorators, callbacks and inheritance can change dispatch.
 
 Run `python -m tools.bench_symbols` for deterministic, equal-sized Python and TS import rings with one cross-file call per file. To reproduce the original measurement use the same benchmark script with `--baseline` against v0.1.5. Times below are medians of three warm scans after one warm-up. Peak MiB comes from a separate tracemalloc scan and excludes native parser allocations and process overhead. The clock includes discovery and the standard report. Measurements used Windows and Python 3.14.7.
 

@@ -1,4 +1,4 @@
-# Architecture impact · 0.2.0b1
+# Architecture impact · 0.2.0rc1
 
 Open **Impact Analysis · Dependency Path** from either inspector.
 Select the start in the graph or explorer. For a path, search the endpoint
@@ -8,7 +8,22 @@ Expand a directory, file and result to see the highlighted chain. Arrows
 retain the dependency direction. Click a node to navigate or a coordinate
 to read the indexed source. A missing chain cannot rule out a dependency.
 
-The analysis uses the full snapshot independently of explorer exclusions.
+The file dialog initializes **Include type-only** from the inverse of **Hide type-only deps**.
+Mixed edges survive exclusion and retain all recorded lines for the pair.
+Full import SCCs and potential runtime SCCs are unchanged. Other explorer
+exclusions do not constrain traversal. Responses echo graph, direction,
+candidates and include_types (null for symbols). File edge dependency
+is `potential-runtime`, `mixed` or `type-only`.
+
+For symbol impact with Candidates, status describes the shortest chain.
+A second linear BFS over resolved edges uses the remaining shared budget
+and the same depth for all returned candidate endpoints. It stops when all
+are matched. `resolvedSearch` is `found`, `limited` or `not-found-in-graph`.
+If the shortest chain is uncertain and a resolved one was found, expand
+**Show fully resolved static path**. Its `resolvedPath` holds distance, path
+and edge indices in the same response. Each endpoint counts once.
+Neither route guarantees execution. Missing edges and skipped files limit
+conclusions even after exhaustive graph search.
 Display filters apply to result endpoints only. Intermediate nodes remain
 visible. Export all JSON includes the full bounded response and query.
 
@@ -47,6 +62,7 @@ Optional query fields match Python keyword arguments.
 | Field | Values and defaults |
 | --- | --- |
 | graph | calls (default), references (all indexed kinds including membership and heritage), file (resolved imports including type-only) |
+| include_types | Boolean, true by default. Set false for file traversal without type-only edges |
 | direction | upstream for impact, downstream for paths |
 | candidates | false by default. Only indexed symbol candidates are available |
 | depth | 1–32 edges, default 6 |
@@ -56,7 +72,7 @@ Optional query fields match Python keyword arguments.
 Breadth-first search visits each reachable vertex once and keeps a linked
 predecessor record. Impact returns one shortest witness per other vertex.
 Equal-length ties follow adjacency order. A candidate anywhere makes that
-witness uncertain even if another resolved route exists. The first path
+witness uncertain even if another resolved route exists. For Dependency Path, the first path
 uses the same linear search. A second breadth-first pass explores simple
 chains with path-local visited sets until a limit intervenes. Parallel
 edges do not count as distinct vertex paths. A self-query has distance zero.

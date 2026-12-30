@@ -10,6 +10,7 @@ class Scope:
         self.names = defaultdict(list)
         self.directives = {}
         self.mutable = set()
+        self.changed_attributes = set()
         self.receiver = None
         self.wildcard = False
         self.prefix = parent.prefix if parent else ""
@@ -59,6 +60,7 @@ class Scope:
 
 class Unit:
     def __init__(self, file):
+        self.attribute_writes = []
         self.path = file.path
         self.python = file.language == "Python"
         self.scopes, self.refs, self.writes = [], [], []
@@ -94,6 +96,9 @@ class Unit:
                     target.names[name].extend(ids)
                     for uid in ids:
                         self.symbols[uid].update(scope=target.id, qualified=target.prefix + name)
+        for scope, name in self.attribute_writes:
+            if target := scope.lookup(name.split(".", 1)[0]):
+                target.changed_attributes.add(name)
         for scope, name in self.writes:
             if target := scope.lookup(name):
                 target.mutable.add(name)
@@ -188,11 +193,15 @@ class Index:
                     ids, _ = self.bound(base.receiver[1], rest[0], rest[1:], set())
             elif head != "this":
                 ids, weak = self.bound(base, head, rest, set())
+                if base and name in base.changed_attributes:
+                    weak = True
         if kind in ("call", "new", "inherits", "extends_type", "implements"):
             for uid in tuple(ids):
                 symbol = self.units[uid.rsplit("#", 1)[0]].symbols[uid]
                 if (symbol["kind"] in ("parameter", "variable", "enum")
                         or kind not in ("extends_type", "implements") and symbol["kind"] in ("interface", "type")
+                        or kind == "call" and symbol["kind"] == "class"
+                        and not self.units[symbol["file"]].python
                         or kind == "new" and symbol["kind"] in ("arrow", "method")
                         or kind == "inherits" and self.units[symbol["file"]].python
                         and symbol["kind"] != "class"):

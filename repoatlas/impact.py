@@ -15,8 +15,10 @@ class Architecture:
         self.files = {n["id"]: n for n in report["nodes"]}
         self.graph = graph
         imports = Projection(self.files, (
-            dict(e, kind="/".join(e["kinds"]), status="resolved", sites=e["lines"])
+            dict(e, kind="/".join(e["kinds"]), status="resolved", sites=e["lines"],
+                 dependency="type-only" if e["type_only"] else "mixed" if e["mixed"] else "potential-runtime")
             for e in report["edges"]))
+        self.runtime = Projection(self.files, (e for e in imports.edges if not e["type_only"]))
         self.views = {"file": imports, "calls": graph.project(expanded=True),
                       "references": graph.project(None, expanded=True)}
         self.resolved = {"file": imports}
@@ -35,7 +37,7 @@ class Architecture:
         return dict(node, **{k: meta[k] for k in ("directory", "language", "is_test", "is_config")})
 
     def query(self, start, *, end=None, graph="calls", direction=None,
-              candidates=False, depth=6, limit=None, budget=25000):
+              candidates=False, include_types=True, depth=6, limit=None, budget=25000):
         """Return one shortest witness per impact or bounded simple paths to end."""
         if direction is None:
             direction = "upstream" if end is None else "downstream"
@@ -44,10 +46,13 @@ class Architecture:
         for value, maximum in ((limit, 200 if end is None else 8), (depth, 32), (budget, 50000)):
             if type(value) is not int or not 1 <= value <= maximum:
                 raise ValueError("Invalid query limit")
-        if (type(candidates) is not bool or direction not in ("upstream", "downstream")
+        if (type(include_types) is not bool or (not include_types and graph != "file")
+                or type(candidates) is not bool or direction not in ("upstream", "downstream")
                 or not isinstance(graph, str) or graph not in self.views):
             raise ValueError("Invalid graph options")
         view = (self.views if candidates else self.resolved)[graph]
+        if not include_types:
+            view = self.runtime
         for uid in [start] + ([] if end is None else [end]):
             if not isinstance(uid, str) or uid not in view.nodes:
                 raise ValueError("Unknown endpoint")
@@ -73,18 +78,22 @@ class Architecture:
                 edges.append(dict(edge, sites=sites))
             return indices[key]
 
+        def witness(record):
+            chain, links = [], []
+            while record:
+                node, edge, record = record
+                chain.append(node)
+                if edge:
+                    links.append(edge)
+            return chain, links
+
         def collect(alternatives, work):
             for record in view.walk(start, depth, reverse, stop=end, budget=work,
                                     alternatives=alternatives, reasons=reasons):
                 uid = record[0]
                 if (end is None and uid == start) or (end is not None and uid != end):
                     continue
-                chain, links = [], []
-                while record:
-                    node, edge, record = record
-                    chain.append(node)
-                    if edge:
-                        links.append(edge)
+                chain, links = witness(record)
                 key = tuple(chain)
                 if key in paths:
                     continue
@@ -105,6 +114,27 @@ class Architecture:
         collect(False, work)
         if end is not None and items and start != end and limit > 1:
             collect(True, work)
+        if candidates and not file and end is None:
+            pending = {i["id"]: i for i in items if i["status"] == "candidate"}
+            boundaries = set()
+            if pending:
+                for record in self.resolved[graph].walk(start, depth, reverse, budget=work,
+                                                        reasons=boundaries):
+                    item = pending.pop(record[0], None)
+                    if item is None:
+                        continue
+                    chain, links = witness(record)
+                    for node in chain:
+                        if node not in nodes:
+                            nodes[node] = self.describe(node)
+                    item["resolvedPath"] = dict(path=chain[::-1], distance=len(links),
+                                                edges=[edge_id(e) for e in reversed(links)])
+                    if not pending:
+                        break
+                reasons.update(boundaries)
+            for item in items:
+                item["resolvedSearch"] = ("found" if item["id"] not in pending else
+                                          "limited" if boundaries else "not-found-in-graph")
         affected = sorted({nodes[r["id"]]["file"] for r in items})
         symbols = []
         if file:
@@ -116,7 +146,8 @@ class Architecture:
         else:
             symbols = list(dict.fromkeys(r["id"] for r in items))
         declarations = [self.describe(uid) for uid in symbols]
-        return dict(items=items, nodes=nodes, edges=edges, files=affected, symbols=declarations,
+        return dict(graph=graph, direction=direction, candidates=candidates,
+                    include_types=include_types if file else None, items=items, nodes=nodes, edges=edges, files=affected, symbols=declarations,
                     testFiles=[p for p in affected if self.files[p]["is_test"]],
                     testSymbols=[n["id"] for n in declarations if n["is_test"]],
                     limits=sorted(reasons), examined=budget-work[0],

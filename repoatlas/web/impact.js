@@ -100,10 +100,12 @@ const Impact = typeof document==='undefined'?null:(() => {
     return button('Impact Analysis · Dependency Path',()=>{
       revision++;
       file=!n.file;
+      if(file) field('types').checked=!$('hide-type-only').checked;
       start=n.id;
       $('analysis-title').textContent=file?n.id:label(n);
       form.hidden=false;
       field('graph').hidden=file;
+      field('types').parentElement.hidden=!file;
       field('candidates').parentElement.hidden=file;
       field('query').value='';
       output.replaceChildren();
@@ -116,6 +118,7 @@ const Impact = typeof document==='undefined'?null:(() => {
     const route=field('mode').value;
     const query={start,graph:file?'file':field('graph').value,direction:field('direction').value,
       candidates:!file&&field('candidates').checked,depth:+field('depth').value,limit:+field('limit').value};
+    if(file) query.include_types=field('types').checked;
     if(route==='path') query.end=field('end').value;
     request(route,query,r=>results(r,query));
   };
@@ -124,7 +127,7 @@ const Impact = typeof document==='undefined'?null:(() => {
     box.append(link(r.nodes[item.path[0]]));
     item.edges.forEach((id,i)=>{
       const edge=r.edges[id];
-      const step=el('div',(reverse?'← ':'→ ')+edge.kind+' · '+edge.status,edge.status);
+      const step=el('div',(reverse?'← ':'→ ')+edge.kind+' · '+edge.status+(edge.dependency?' / '+edge.dependency:''),edge.status);
       for(const site of edge.sites){
         const text=(site.site===undefined?'':' #'+site.site)+' '+site.file+':'+site.line+
           (site.column?':'+site.column:'')+(site.alternatives>1?' · '+site.alternatives+' targets':'');
@@ -135,6 +138,9 @@ const Impact = typeof document==='undefined'?null:(() => {
     return box;
   }
   function results(r,query){
+    const mode=file?(r.include_types?'all imports':'potential runtime including mixed'):
+      (r.candidates?'resolved + candidates':'resolved only');
+    output.append(el('p',r.graph+' / '+r.direction+' / '+mode));
     output.append(el('p',r.items.length+' chains · '+r.files.length+' files · '+r.testFiles.length+
       ' test files · '+r.testSymbols.length+' test symbols · '+r.examined+' edges examined'));
     if(r.limits.length||r.truncated||r.skipped) output.append(el('p',
@@ -187,8 +193,20 @@ const Impact = typeof document==='undefined'?null:(() => {
         for(const item of items){
           const row=el('details'), n=r.nodes[item.id];
           row.append(el('summary',item.distance+' hops · '+(item.distance===1?'direct':item.distance?'transitive':'self')+
-            ' · '+item.status+' · '+(n.qualified||n.name),item.status));
-          row.ontoggle=()=>{if(row.open&&row.children.length===1) row.append(chain(item,r,query.direction==='upstream'));};
+            ' · '+item.status+
+            (item.resolvedPath?' / resolved in '+item.resolvedPath.distance+' hops':
+              item.resolvedSearch==='limited'?' / resolved search limited':
+              item.resolvedSearch==='not-found-in-graph'?' / no resolved route in indexed graph':'')+' · '+(n.qualified||n.name),item.status));
+          row.ontoggle=()=>{
+            if(!row.open||row.children.length!==1) return;
+            const reverse=query.direction==='upstream';
+            row.append(chain(item,r,reverse));
+            if(item.resolvedPath){
+              const alt=el('details');
+              alt.append(el('summary','Show fully resolved static path'),chain(item.resolvedPath,r,reverse));
+              row.append(alt);
+            }
+          };
           row.open=!!query.end||r.items.length===1;
           group.append(row);
         }

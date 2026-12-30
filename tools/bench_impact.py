@@ -7,6 +7,8 @@ from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
 from repoatlas.symbol_api import Snapshot
+from repoatlas.analyzer import analyze, analyze_symbols
+from repoatlas.impact import Architecture
 
 
 def measure(label, analysis, **kwargs):
@@ -15,8 +17,11 @@ def measure(label, analysis, **kwargs):
         start = perf_counter_ns()
         result = analysis.query(**kwargs)
         times.append(perf_counter_ns()-start)
-    print(label, round(median(times[1:])/1e6, 3), "ms",
-          len(json.dumps(result).encode()), "bytes", len(result["items"]),
+    start = perf_counter_ns()
+    payload = json.dumps(result).encode()
+    encoded = perf_counter_ns() - start
+    print(label, round(median(times[1:])/1e6, 3), "ms", round(encoded/1e6, 3), "ms JSON",
+          len(payload), "bytes", len(result["items"]),
           "results", result["examined"], result["limits"])
 
 
@@ -37,9 +42,19 @@ def synthetic(root, n=2000):
     code += "def sink(): pass\ndef hub():\n" + "".join(f"    f{i}()\n" for i in range(n))
     code += "def alt(): pass\n"*50 + "def choice(): alt()\n"
     (root / "generated.py").write_text(code)
-    snapshot = Snapshot(root, 3000)
-    a = snapshot.analysis
-    ids = {node["name"]: node["id"] for node in snapshot.rows}
+    start = perf_counter_ns()
+    analyze(root)
+    scanned = perf_counter_ns()
+    report = analyze_symbols(root)
+    indexed = perf_counter_ns()
+    a = Architecture.from_report(report)
+    built = perf_counter_ns()
+    print(n, "scan / scan with index / projections ms",
+          *[round(t/1e6, 2) for t in (scanned-start, indexed-scanned, built-indexed)])
+    ids = {node["name"]: node["id"] for node in a.graph.nodes.values()}
+    measure("max impact", a, start=ids["hub"], direction="downstream", candidates=True,
+            depth=32, budget=50000, limit=200)
+    measure("max path", a, start=ids["hub"], end=ids["sink"], depth=32, budget=50000, limit=8)
     measure("fan-in", a, start=ids["sink"])
     measure("fan-out", a, start=ids["hub"], direction="downstream")
     measure("cycle", a, start=ids["f0"], depth=32, direction="downstream")
@@ -54,3 +69,4 @@ if __name__ == "__main__":
         real(Path(path))
     with TemporaryDirectory() as tmp:
         synthetic(Path(tmp).resolve())
+        synthetic(Path(tmp).resolve(), 10000)

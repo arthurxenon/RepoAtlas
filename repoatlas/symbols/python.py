@@ -141,6 +141,8 @@ class Visitor(ast.NodeVisitor):
         if isinstance(node.ctx, ast.Load):
             self.expression(node, "read")
         else:
+            if name := _dotted(node):
+                self.scope.unit.attribute_writes.append((self.scope, name))
             self.visit(node.value)
 
     def expression(self, node, kind, subject=None):

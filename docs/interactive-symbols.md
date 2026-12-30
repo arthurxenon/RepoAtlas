@@ -1,4 +1,4 @@
-# Interactive Symbol Graph · 0.2.0b1
+# Interactive Symbol Graph · 0.2.0rc1
 
 ## Explore a declaration
 
@@ -121,6 +121,7 @@ animation frames on a warm snapshot. These are local observations, not latency
 guarantees. The synthetic hub calls 4000 different functions. The default
 budget hid 3986 neighbors. Outpost Zero hid 92 nodes and 117 edges at depth two.
 
-For beta.1, preserve site identity and certainty in path and impact queries,
-add explicit traversal budgets, and measure high fan-in and large candidate
-groups separately.
+Open [Impact Analysis](impact.md) from a symbol to compare a short candidate
+chain with a fully resolved static route. Filters in that dialog are independent.
+
+![Symbol Graph with candidate calls](assets/symbol-rc.png)

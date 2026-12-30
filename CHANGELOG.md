@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0rc1 (unreleased)
+
+- Keep the shortest impact chain and show a separate fully resolved route when available within the shared budget.
+- Filter type-only imports in both file queries and label mixed and potential runtime dependencies.
+- Treat calls through reassigned Python module attributes conservatively and reject direct JS class calls without new.
+- Reject nonstandard JSON numbers and return a client error for unreadable Python source encodings.
+- Separate parser fallback checks from the installed test suite in CI.
+
 ## 0.2.0b1 (unreleased)
 
 - Added [Dependency Path and Impact Analysis](docs/impact.md) for files and symbols with directional witnesses, limits, candidate tracking and JSON export.

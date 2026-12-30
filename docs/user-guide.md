@@ -2,12 +2,19 @@
 
 See [Architecture impact](impact.md) for file and symbol paths, upstream exposure, exports and diagnostic limits.
 
-In development version 0.2.0b1, select a file and choose **Explore symbols** or open
+In development version 0.2.0rc1, select a file and choose **Explore symbols** or open
 **Symbol Graph** in the visualization toolbar. See the [interactive guide and API](interactive-symbols.md).
 
 RepoAtlas is a local architecture explorer for source repositories. It builds a navigable map of internal dependencies, highlights circular dependency groups, and exposes file-level symbols and statically resolved Python calls. It is designed for code review and for understanding unfamiliar or AI-generated codebases.
 
-**Alpha 0.1.5** · Python 3.10+ · Windows / Linux / macOS · native Tree-sitter grammars
+**0.2.0rc1 (unreleased)** · Python 3.10+ · Windows / Linux / macOS · native Tree-sitter grammars
+
+For a quick review, select a repository and click **Analyze**. Select a file,
+then open **Impact Analysis**. Check **Include type-only** before running.
+Switch to **Dependency Path** to choose a destination. Expand results to read
+source lines. **Export all JSON** includes hidden results within the search limits.
+Close the dialog, open **Symbol Graph**, select a declaration and repeat for calls.
+Use **Files** to return and **Analyze** after edits.
 
 ## Quick start
 
@@ -19,7 +26,7 @@ Run from the extracted project directory. Use a virtual environment to keep the 
 py -3 -m venv .venv
 .\.venv\Scripts\python -m pip install .
 .\.venv\Scripts\repoatlas doctor
-.\.venv\Scripts\repoatlas serve ".\example"
+.\.venv\Scripts\repoatlas serve .
 ```
 
 ### Linux
@@ -140,7 +147,7 @@ tests/              Standard-library unittest suite and eight fixture projects
 
 See [Architecture](architecture.md) for the data flow, extension guide,
 regression snapshots and current limitations. Public entry points and schema 1
-remain compatible in 0.1.5 with additive JSON fields. See the [validation report](validation.md). The language interface is internal.
+remain compatible in 0.2.0rc1 with additive JSON fields. See the [validation report](validation.md). The language interface is internal.
 
 ## Local preferences
 

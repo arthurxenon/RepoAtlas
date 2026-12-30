@@ -62,7 +62,7 @@ class Snapshot:
                 if options:
                     raise ValueError("Unexpected options")
                 return self.analysis.diagnostics()
-            allowed = {"start", "graph", "direction", "candidates", "depth", "limit", "budget"}
+            allowed = {"start", "graph", "direction", "candidates", "include_types", "depth", "limit", "budget"}
             if route == "/api/path":
                 allowed.add("end")
                 strings([options.get("end")])

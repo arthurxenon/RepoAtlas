@@ -105,6 +105,20 @@ def ref(): return leaf
             self.assertEqual(self.post("symbols", q="choice")["total"], 0)
             self.assertEqual(build.call_count, 2)
 
+    def test_parallel_scans(self):
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(2) as pool:
+            responses = list(pool.map(lambda _: self.post("scan", path=str(self.root)), range(2)))
+        statuses = [self.server.request("POST", "/api/symbols", self.headers,
+                    json.dumps({"scan": r["scan"]}).encode())[0] for r in responses]
+        self.assertCountEqual(statuses, [200, 400])
+        self.post("symbols", 400)
+
+    def test_bad_encoding_source(self):
+        self.path.write_bytes(b"# coding: missing_codec_xyz\n")
+        self.scan = self.post("scan", path=str(self.root))["scan"]
+        self.post("source", 400, file="pkg/code.py")
+
     def test_source(self):
         self.assertEqual(self.post("source", file="pkg/code.py", line=2)["lines"][1], "def middle(): leaf()")
         for path in ("../other.py", "pkg/../other.py", "pkg\\code.py", str(self.path), ".git/config"):

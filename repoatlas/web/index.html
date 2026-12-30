@@ -14,7 +14,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">R</span><div>RepoAtlas<span class="version">0.2.0b1</span></div></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">R</span><div>RepoAtlas<span class="version">0.2.0rc1</span></div></div>
     <form id="scan-form" class="scan-form">
       <label class="sr-only" for="repository">Repository directory</label>
       <input id="repository" list="recent" placeholder="Path to a local repository" autocomplete="off" spellcheck="false" required>
@@ -126,6 +126,7 @@
         <select id="a-direction" aria-label="Traversal"><option value="upstream">Upstream</option><option value="downstream">Downstream</option></select>
         <label>Depth <input type="number" id="a-depth" min="1" max="32" value="6" required></label>
         <label>Limit <input type="number" id="a-limit" min="1" max="200" value="100" required></label>
+        <label><input type="checkbox" id="a-types" checked>Include type-only</label>
         <label><input type="checkbox" id="a-candidates">Candidates</label>
       </div>
       <div id="a-picker" hidden>

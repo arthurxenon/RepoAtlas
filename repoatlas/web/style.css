@@ -57,5 +57,12 @@
 #analysis .text-button{white-space:normal;overflow-wrap:anywhere;margin-left:8px}
 .analysis-bar,#a-picker:not([hidden]){display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0;font-size:12px}
 #analysis select{max-width:100%}
-#a-end{flex:1}
+#a-end{flex:1;min-width:0}
+#analysis-title,#sym-detail h2,#sym-list button{min-width:0;overflow-wrap:anywhere}
+#analysis .detail-link{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){
+  #analysis details{padding-left:4px}
+  #analysis .witness{padding:6px}
+  #a-end{flex-basis:100%}
+}
 #analysis input[type=number]{width:78px}

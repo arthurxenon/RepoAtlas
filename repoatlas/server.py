@@ -16,6 +16,10 @@ from .symbol_api import Snapshot
 from .analyzer import BUILTINS, run_analysis
 
 
+def reject_constant(value):
+    raise ValueError("Invalid JSON number")
+
+
 class ThreadingHTTPServer(_HTTPServer):
     # On Windows SO_REUSEADDR can bind a second listener to a live server.
     allow_reuse_address = not hasattr(socket, "SO_EXCLUSIVEADDRUSE")
@@ -102,7 +106,7 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
                 size = int(self.headers.get("Content-Length", "0"))
                 if not 0 < size <= 65536 or self.headers.get_content_type() != "application/json":
                     raise ValueError("Invalid request body")
-                request = json.loads(self.rfile.read(size))
+                request = json.loads(self.rfile.read(size), parse_constant=reject_constant)
                 if not isinstance(request, dict):
                     raise ValueError("Expected JSON object")
                 if route != "/api/scan":
@@ -130,7 +134,7 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
                     current.clear()
                     current.update(hashes=hashes, scan=report["scan"], root=Path(report["root"]))
                 self._json(200, report)
-            except (OSError, ValueError, RecursionError) as exc:
+            except (OSError, ValueError, SyntaxError, RecursionError) as exc:
                 self._json(400, {"error": str(exc)})
             except Exception as exc:
                 self.log_error("Analysis failed: %s", exc)

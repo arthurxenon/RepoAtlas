@@ -31,6 +31,15 @@ class SymbolTests(unittest.TestCase):
         self.assertCountEqual([(self.symbols[i]["file"], self.symbols[i]["qualified"],
                                 self.symbols[i]["line"]) for i in r["targets"]], targets)
 
+    def test_module_attribute_reassigned(self):
+        self.scan(**{"a.py": "def f(): pass", "b.py": "import a as m\nm.f = replacement\nm.f()"})
+        self.expect("b.py", "m.f", "candidate", ("a.py", "f", 1))
+
+    def test_class_called_without_new(self):
+        self.scan(**{"a.ts": "export class C {} C(); new C();"})
+        self.expect("a.ts", "C", "unresolved")
+        self.expect("a.ts", "C", "resolved", ("a.ts", "C", 1), kind="new")
+
     def test_python_alias_and_reexport(self):
         self.scan(**{"a.py": "def f(): pass", "b.py": "def f(): pass",
                      "api.py": "from b import f as run",
