@@ -1,5 +1,8 @@
 # RepoAtlas user guide
 
+In development version 0.2.0a3, select a file and choose **Explore symbols** or open
+**Symbol Graph** in the visualization toolbar. See the [interactive guide and API](interactive-symbols.md).
+
 RepoAtlas is a local architecture explorer for source repositories. It builds a navigable map of internal dependencies, highlights circular dependency groups, and exposes file-level symbols and statically resolved Python calls. It is designed for code review and for understanding unfamiliar or AI-generated codebases.
 
 **Alpha 0.1.5** · Python 3.10+ · Windows / Linux / macOS · native Tree-sitter grammars

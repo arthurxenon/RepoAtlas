@@ -1,5 +1,7 @@
 # Symbol resolution in 0.2.0a1
 
+For the development UI and snapshot API see [Interactive Symbol Graph](interactive-symbols.md).
+
 The experimental Python entry point runs locally. It reads source without importing or running the project. To save just the experimental document, use the following from a checkout with dependencies installed.
 
 ```python

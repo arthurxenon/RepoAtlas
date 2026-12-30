@@ -83,7 +83,7 @@ function restoreSettings(){
   $('labels-toggle').classList.toggle('active',showLabels);
   $('labels-toggle').setAttribute('aria-pressed',String(showLabels));
   selection=filteredFiles().some(n=>n.id===state.selection)?state.selection:null;
-  mode=[...$('modes').children].some(b=>b.dataset.mode===state.mode)?state.mode:
+  mode=[...$('modes').children].some(b=>b.dataset.mode && b.dataset.mode===state.mode)?state.mode:
     report.nodes.length>35 || report.edges.length>report.nodes.length*1.4?'overview':'all';
   if(mode==='focus'&&!selection) mode='all';
 }
@@ -131,6 +131,7 @@ async function scan() {
   const path = $('repository').value.trim();
   if (!path) return;
   $('scan-button').disabled = true;
+  $('symbol-open').disabled = true;
   $('scan-button').textContent = 'Analyzing…';
   const started=Date.now();
   const timer=setInterval(()=>status('Analyzing '+path+' · '+Math.floor((Date.now()-started)/1000)+' s elapsed'),1000);
@@ -139,7 +140,9 @@ async function scan() {
     const response = await fetch('/api/scan', {method:'POST', headers:{'Content-Type':'application/json','X-RepoAtlas-Token':config.token}, body:JSON.stringify({path})});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Analysis failed');
-    report = data;
+    const {scan: scanId, ...fileReport} = data;
+    report = fileReport;
+    Symbols.reset(scanId);
     files = new Map(report.nodes.map(node => [node.id, node]));
     openDirectories.clear(); openCycles.clear();
     matrixBox.scrollTop=matrixBox.scrollLeft=0;
@@ -161,7 +164,7 @@ async function scan() {
     renderList(); renderInspector(); rebuildGraph(); renderDiagnostics();
     status(`${report.diagnostics.some(d=>d.message.startsWith('Tree-sitter unavailable'))?'Lexical fallback · see Diagnostics · ':''}${report.truncated ? 'Partial analysis' : 'Analysis complete'} · ${fmt(report.stats.files)} files · ${report.root}`, report.truncated);
   } catch (error) { status(error.message, true); }
-  finally { clearInterval(timer); $('scan-button').disabled = false; $('scan-button').textContent = 'Analyze'; }
+  finally { clearInterval(timer); $('symbol-open').disabled = !report; $('scan-button').disabled = false; $('scan-button').textContent = 'Analyze'; }
 }
 
 function filteredFiles() {
@@ -236,6 +239,9 @@ function renderInspector() {
   }
   const file = files.get(selection);
   container.append(el('p',file.id,'detail-path'));
+  const browse = el('button','Explore symbols →','detail-link');
+  browse.onclick = () => Symbols.open(file.id);
+  container.append(browse);
   const tags = el('div',undefined,'tags'); tags.append(el('span',file.language,'tag'));
   if (file.parser) tags.append(el('span',file.parser,'tag'));
   if(file.parser==='lexical') container.append(el('p','Approximate token scan. Imports and symbols may be incomplete. Syntax unchecked.','error-box'));

@@ -8,7 +8,8 @@ repoatlas calls . --max-files 3000 -o calls.json
 ```
 
 Both commands default to stdout. The first emits the [index](symbols.md) alone.
-The second includes scan coverage. Ordinary scan, analyze and HTTP reports stay file-level.
+The second includes scan coverage. Ordinary scan and analyze reports stay file-level.
+See [interactive symbols](interactive-symbols.md) for the additional HTTP queries in alpha.3.
 
 ```python
 from repoatlas.calls import analyze_calls, SymbolGraph

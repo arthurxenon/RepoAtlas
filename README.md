@@ -13,6 +13,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#explore-your-architecture">Features</a> ·
   <a href="docs/user-guide.md">User guide</a> ·
+  <a href="docs/interactive-symbols.md">Interactive Symbol Graph</a> ·
   <a href="docs/symbols.md">Experimental symbol resolution</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
   <a href="https://github.com/arthurxenon/RepoAtlas/releases">Downloads</a>
@@ -194,7 +195,7 @@ python -m pip check
 - [x] Type-only dependency classification and cycle detection
 - [x] Overview, File graph, Hierarchical, Matrix and Focus visualization
 - [x] Installable alpha packages, environment diagnostics and local preferences
-- [ ] Richer symbol-level call graphs and scope-aware resolution
+- [x] Scope-aware resolution and interactive symbol neighborhoods (development 0.2.0a3)
 - [ ] Extended TypeScript configuration and monorepo support
 - [ ] Architecture snapshots, comparison and rules
 - [ ] Unused symbol candidates with explicit confidence levels
