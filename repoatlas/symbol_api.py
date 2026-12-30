@@ -3,6 +3,7 @@ from collections import defaultdict, deque
 from hashlib import sha256
 
 from . import files
+from .impact import Architecture
 from .analyzer import BUILTINS, LANGUAGES, registry, run_analysis
 from .calls import CALLS, HERITAGE, SymbolGraph
 
@@ -31,7 +32,8 @@ class Snapshot:
             raise ValueError("Repository moved")
         report = run_analysis(root, limit, BUILTINS, symbols=True, fingerprints=self.hashes)
         self.graph = graph = SymbolGraph.from_report(report)
-        self.view = graph.project(None, expanded=True)
+        self.analysis = Architecture(report, graph)
+        self.view = self.analysis.views["references"]
         self.metrics = graph.metrics()
         self.missing = defaultdict(list)
         for i, site in enumerate(graph.sites):
@@ -44,18 +46,42 @@ class Snapshot:
             uid, parent, level = stack.pop()
             node = graph.nodes[uid]
             node.update(parent=parent, level=level, language=languages[node["file"]])
+            meta = self.analysis.files[node["file"]]
+            node.update(is_test=meta["is_test"], is_config=meta["is_config"])
+            if node["kind"] == "lambda":
+                context = graph.nodes[parent]["name"] if parent else node["file"]
+                node["qualified"] = context + " / lambda " + f"{node.get('line', '?')}:{node.get('column', '?')}"
             self.rows.append(node)
             stack.extend((child, uid, level + 1) for child in reversed(graph._children[uid]))
         self.types = sorted({n["kind"] for n in self.rows})
 
     def query(self, route, data):
+        if route in ("/api/path", "/api/impact", "/api/architecture"):
+            options = {k: v for k, v in data.items() if k != "scan"}
+            if route == "/api/architecture":
+                if options:
+                    raise ValueError("Unexpected options")
+                return self.analysis.diagnostics()
+            allowed = {"start", "graph", "direction", "candidates", "depth", "limit", "budget"}
+            if route == "/api/path":
+                allowed.add("end")
+                strings([options.get("end")])
+                options.setdefault("direction", "downstream")
+            if ("start" not in options or options.keys() - allowed
+                    or any(v is None for v in options.values())):
+                raise ValueError("Invalid analysis options")
+            return self.analysis.query(**options)
+        excluded = strings(data.get("exclude", []))
+        if set(excluded) - {"is_test", "is_config"}:
+            raise ValueError("Invalid exclusion")
         offset = number(data, "offset", 0, 0, 10**9)
         if route == "/api/symbols":
             query, directory, path, language, kind = strings(
                 [data.get(k, "") for k in ("q", "directory", "file", "language", "kind")])
             query = query.casefold()
             rows = [n for n in self.rows
-                    if (not path or path == n["file"])
+                    if not any(n[k] for k in excluded)
+                    and (not path or path == n["file"])
                     and (not directory or n["file"].startswith(directory + "/"))
                     and (not language or language == n["language"])
                     and (not kind or kind == n["kind"])
@@ -116,6 +142,9 @@ class Snapshot:
                         continue
                     seen.add(id(edge))
                     other = edge[key]
+                    if any(nodes[other][k] for k in data.get("exclude", ())):
+                        seen.remove(id(edge))
+                        continue
                     if len(edges) >= cap or (other not in levels and len(levels) >= limit):
                         hidden.add(other)
                         continue
@@ -139,7 +168,9 @@ class Snapshot:
             for edge in links(uid):
                 for i in edge["sites"] or [(edge["source"], edge["target"])]:
                     rows[side, i] = edge["kind"]
-        if section in ("in", "out"):
+        if section == "calls":
+            rows = {key: value for key, value in rows.items() if value in CALLS}
+        elif section in ("in", "out"):
             rows = {key: value for key, value in rows.items() if key[0] == section}
         elif section in ("missing", "candidate"):
             status = "unresolved" if section == "missing" else "candidate"

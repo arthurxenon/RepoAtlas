@@ -88,3 +88,30 @@ Both filters (tests and types) previously reset on rescan. They now survive resc
 Self scan included test fixtures (60 files, 73 pairs). Mixed fixtures had 32 files and 22 pairs.
 Chrome checks also exercised expansion, collapse, matrix grouping, zoom, fit, narrow viewport width,
 history clearing and settings reset. No exhaustive pixel-level or cross-browser audit was performed.
+
+## Beta.1 local validation
+
+Windows, Python 3.14, Chrome. The Python suite passed 94 tests and Node
+passed 13. Browser automation exercised RepoAtlas, Outpost Zero and a
+temporary ambiguous-call project. It checked import and call source
+navigation, path export, test filtering, diagnostics, candidate opt-in
+and returning to the explorer.
+
+Warm Python medians from 50 queries after one warm-up. Sizes use the
+server JSON encoding. Timings exclude indexing, encoding, HTTP and rendering.
+Real inputs are local working trees and can change.
+
+| Workload | ms | bytes |
+| --- | ---: | ---: |
+| RepoAtlas analyze upstream, 35 endpoints | 0.128 | 46010 |
+| RepoAtlas path | 0.014 | 2471 |
+| Outpost Zero WorldMap upstream, 49 endpoints | 0.173 | 73382 |
+| Outpost Zero path | 0.013 | 2745 |
+| 2000 incoming, 100 results | 0.639 | 101867 |
+| 2000 outgoing, 100 results | 0.638 | 102127 |
+| 2000-node ring, depth 32 | 0.234 | 46684 |
+| Eight alternative chains | 3.169 | 8959 |
+| Search stopped after 100 edge visits | 0.033 | 174 |
+| One call with 50 candidates | 0.161 | 53009 |
+
+See [impact analysis](impact.md) for reproduction commands and limits.

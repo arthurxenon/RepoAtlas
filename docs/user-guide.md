@@ -1,6 +1,8 @@
 # RepoAtlas user guide
 
-In development version 0.2.0a3, select a file and choose **Explore symbols** or open
+See [Architecture impact](impact.md) for file and symbol paths, upstream exposure, exports and diagnostic limits.
+
+In development version 0.2.0b1, select a file and choose **Explore symbols** or open
 **Symbol Graph** in the visualization toolbar. See the [interactive guide and API](interactive-symbols.md).
 
 RepoAtlas is a local architecture explorer for source repositories. It builds a navigable map of internal dependencies, highlights circular dependency groups, and exposes file-level symbols and statically resolved Python calls. It is designed for code review and for understanding unfamiliar or AI-generated codebases.
@@ -17,7 +19,7 @@ Run from the extracted project directory. Use a virtual environment to keep the 
 py -3 -m venv .venv
 .\.venv\Scripts\python -m pip install .
 .\.venv\Scripts\repoatlas doctor
-.\.venv\Scripts\repoatlas serve "C:\Projects\example"
+.\.venv\Scripts\repoatlas serve ".\example"
 ```
 
 ### Linux

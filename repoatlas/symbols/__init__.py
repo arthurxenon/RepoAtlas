@@ -54,7 +54,7 @@ class Scope:
     def record(self):
         return dict(id=self.id, kind=self.kind, file=self.unit.path,
                     parent=self.parent.id if self.parent else None, owner=self.owner,
-                    directives=self.directives)
+                    directives=self.directives, **({"position": self.position} if hasattr(self, "position") else {}))
 
 
 class Unit:

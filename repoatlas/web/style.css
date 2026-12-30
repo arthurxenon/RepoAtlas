@@ -47,3 +47,15 @@
 #source-code .current{background:#284a41;color:#c9ffe7}
 #source-code span{color:var(--muted);display:inline-block;width:7ch;text-align:right;margin-right:2ch}
 @media(max-width:850px){#symbols .workspace{flex:none}#symbols .sidebar{max-height:620px}}
+#analysis{width:min(960px,94vw);max-height:88vh;overflow-wrap:anywhere}
+#analysis summary{cursor:pointer;padding:10px 0}
+#analysis details{border-top:1px solid var(--line);padding-left:12px}
+#analysis .candidate{color:var(--type)}
+#analysis .resolved{color:var(--accent)}
+#analysis .witness{border-left:3px solid var(--accent);background:#11191c;padding:10px 16px;margin-bottom:10px}
+#analysis .witness div{font-size:12px;margin-left:10px}
+#analysis .text-button{white-space:normal;overflow-wrap:anywhere;margin-left:8px}
+.analysis-bar,#a-picker:not([hidden]){display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0;font-size:12px}
+#analysis select{max-width:100%}
+#a-end{flex:1}
+#analysis input[type=number]{width:78px}

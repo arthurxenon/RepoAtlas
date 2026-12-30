@@ -96,3 +96,17 @@ test('a wide frontier has distinct positions, including isolated root',()=>{
   assert.equal(new Set([...points.values()].map(p=>JSON.stringify(p))).size,40);
   assert.deepEqual(symbolLayout(rows.slice(0,1)).get(0),{x:0,y:0});
 });
+
+test('display filters preserve graph inputs',()=>{
+  const {displayMatch}=require('../repoatlas/web/impact.js');
+  assert.deepEqual(nodes.filter(n=>displayMatch(n,'TypeScript','','test')), [nodes[1]]);
+  assert.ok(displayMatch({...nodes[2],is_config:true},'','b','config'));
+  assert.deepEqual(nodes.filter(n=>displayMatch(n,'Python','','other')), [nodes[4]]);
+  assert.equal(graph.nodes.length,5);
+});
+
+test('symbol labels retain scope and suffix',()=>{
+  const {shortSymbol}=require('../repoatlas/web/symbols.js');
+  assert.equal(shortSymbol('short'),'short');
+  assert.equal(shortSymbol('Widget.longImplementation.initialize'),'Widget…initialize');
+});

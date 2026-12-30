@@ -13,6 +13,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#explore-your-architecture">Features</a> ·
   <a href="docs/user-guide.md">User guide</a> ·
+  <a href="docs/impact.md">Architecture impact</a> ·
   <a href="docs/interactive-symbols.md">Interactive Symbol Graph</a> ·
   <a href="docs/symbols.md">Experimental symbol resolution</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
@@ -79,6 +80,13 @@ It is built for understanding unfamiliar repositories, reviewing AI-generated co
 
 ## Quick start
 
+For **0.2.0b1** install this checkout with `python -m pip install .` and run
+`repoatlas serve .`. Select a file or symbol and choose **Impact Analysis ·
+Dependency Path**. Inspect upstream callers, follow downstream imports, or
+export chains with source locations. See [limits and Python API](docs/impact.md).
+Published alpha packages predate these tools.
+
+
 Requires **Python 3.10+**. Install in a virtual environment so the CLI and native language grammars use the same interpreter. Git is optional for analysis.
 
 ### Install from a release
@@ -91,7 +99,7 @@ repoatlas doctor
 repoatlas serve /path/to/your/project
 ```
 
-On Windows, pass a quoted directory path, for example `repoatlas serve "C:\Projects\example"`.
+On Windows, pass a quoted directory path, for example `repoatlas serve ".\example"`.
 
 The browser opens the explorer at `http://127.0.0.1:8765`. Use Ctrl+C to stop the server. If the port is occupied, use `--port 0` to pick a free port.
 
@@ -195,12 +203,13 @@ python -m pip check
 - [x] Type-only dependency classification and cycle detection
 - [x] Overview, File graph, Hierarchical, Matrix and Focus visualization
 - [x] Installable alpha packages, environment diagnostics and local preferences
-- [x] Scope-aware resolution and interactive symbol neighborhoods (development 0.2.0a3)
+- [x] Scope-aware resolution and interactive symbol neighborhoods (development 0.2.0b1)
+- [x] Bounded dependency paths, impact analysis and recursion diagnostics
 - [ ] Extended TypeScript configuration and monorepo support
 - [ ] Architecture snapshots, comparison and rules
 - [ ] Unused symbol candidates with explicit confidence levels
 
-## Alpha status and limitations
+## Beta status and limitations
 
 RepoAtlas is an architecture exploration aid, not a compiler or a proof of correctness. Dynamic dispatch and computed imports are not fully resolved; results are approximate. A structural cycle or high degree alone is not evidence of a bug. Source files, directory exclusions, supported configuration cases and the visualization cap are documented in the [user guide](docs/user-guide.md).
 

@@ -125,3 +125,61 @@ def ref(): return leaf
         first = self.post("symbols", q="numbered")
         second = self.post("symbols", q="numbered", offset=40)
         self.assertEqual([len(p["items"]) for p in (first, second)], [40, 12])
+
+    def test_witnesses(self):
+        start, end = self.uid("entry"), self.uid("leaf")
+        path = self.post("path", start=start, end=end)
+        self.assertEqual(path["items"][0]["path"], [start, self.uid("middle"), end])
+        self.assertEqual(path["edges"][0]["sites"][0]["line"], 3)
+        self.assertFalse(self.post("path", start=end, end=start)["items"])
+        self.assertIn("depth", self.post("path", start=start, end=end, depth=1)["limits"])
+        upstream = self.post("impact", start=end, limit=2)
+        self.assertEqual([r["distance"] for r in upstream["items"]], [1, 2])
+        self.assertIn("results", upstream["limits"])
+        self.assertEqual(upstream["files"], ["pkg/code.py"])
+        self.assertEqual(self.post("path", start=end, end=start, direction="upstream")
+                         ["items"][0]["path"], path["items"][0]["path"][::-1])
+
+    def test_candidate_chain(self):
+        self.path.write_text("def tail(): pass\ndef alt(): tail()\ndef alt(): pass\n"
+                             "def choice(): alt()\ndef root(): choice()\n")
+        self.scan = self.post("scan", path=str(self.root))["scan"]
+        start = self.uid("root")
+        args = dict(start=start, direction="downstream")
+        self.assertEqual(len(self.post("impact", **args)["items"]), 1)
+        result = self.post("impact", candidates=True, **args)
+        self.assertEqual([r["status"] for r in result["items"]], ["resolved"]+["candidate"]*3)
+        self.assertEqual(result["edges"][1]["sites"], result["edges"][2]["sites"])
+        self.assertEqual(result["edges"][1]["sites"][0]["alternatives"], 2)
+
+    def test_diamond_and_recursion(self):
+        self.path.write_text("def top(): a(); b()\ndef a(): bottom()\ndef b(): bottom()\n"
+                             "def bottom(): top(); bottom()\n")
+        self.scan = self.post("scan", path=str(self.root))["scan"]
+        args = dict(start=self.uid("top"), end=self.uid("bottom"))
+        paths = self.post("path", **args)["items"]
+        self.assertEqual([p["distance"] for p in paths], [2, 2])
+        self.assertNotEqual(paths[0]["path"], paths[1]["path"])
+        self.assertIn("work", self.post("path", budget=1, **args)["limits"])
+        diag = self.post("architecture")
+        self.assertEqual((diag["direct"], diag["mutual"]), (1, 1))
+
+    def test_file_impact(self):
+        (self.root / "test_other.py").write_text("import other\ndef test_it(): pass\n")
+        self.scan = self.post("scan", path=str(self.root))["scan"]
+        result = self.post("impact", graph="file", start="other.py")
+        self.assertEqual(result["testFiles"], ["test_other.py"])
+        self.assertEqual(len(result["testSymbols"]), 1)
+        self.assertEqual(result["edges"][0]["sites"][0]["line"], 1)
+        self.assertFalse(self.post("symbols", q="test_it", exclude=["is_test"])["items"])
+
+    def test_analysis_security(self):
+        uid = self.uid("entry")
+        for route in ("path", "impact", "architecture"):
+            self.assertEqual(self.server.request("POST", "/api/"+route)[0], 403)
+        for key, value in [("depth", True), ("graph", []), ("direction", "both"),
+                           ("budget", 50001), ("candidates", 1), ("limit", None), ("bad", 1)]:
+            self.post("impact", 400, start=uid, **{key: value})
+        self.post("path", 400, start=uid, end=None)
+        self.post("scan", path=str(self.root))
+        self.post("impact", 400, start=uid)
