@@ -1,0 +1,513 @@
+{
+  "schema_version": 1,
+  "name": "scc",
+  "nodes": [
+    {
+      "id": "a.ts",
+      "name": "a.ts",
+      "language": "TypeScript",
+      "lines": 1,
+      "symbols": [
+        {
+          "name": "A",
+          "qualified": "A",
+          "kind": "interface",
+          "line": 1,
+          "end_line": null,
+          "complexity": null
+        }
+      ],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 1,
+      "out_degree": 1,
+      "cycle": 2,
+      "cycle_kind": "type",
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    },
+    {
+      "id": "b.ts",
+      "name": "b.ts",
+      "language": "TypeScript",
+      "lines": 1,
+      "symbols": [
+        {
+          "name": "B",
+          "qualified": "B",
+          "kind": "interface",
+          "line": 1,
+          "end_line": null,
+          "complexity": null
+        }
+      ],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 1,
+      "out_degree": 1,
+      "cycle": 2,
+      "cycle_kind": "type",
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    },
+    {
+      "id": "c.ts",
+      "name": "c.ts",
+      "language": "TypeScript",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 1,
+      "out_degree": 1,
+      "cycle": 3,
+      "cycle_kind": "runtime",
+      "runtime_cycle": 1,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    },
+    {
+      "id": "d.ts",
+      "name": "d.ts",
+      "language": "TypeScript",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 1,
+      "out_degree": 1,
+      "cycle": 3,
+      "cycle_kind": "runtime",
+      "runtime_cycle": 1,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    },
+    {
+      "id": "e.ts",
+      "name": "e.ts",
+      "language": "TypeScript",
+      "lines": 1,
+      "symbols": [
+        {
+          "name": "E",
+          "qualified": "E",
+          "kind": "interface",
+          "line": 1,
+          "end_line": null,
+          "complexity": null
+        }
+      ],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 1,
+      "out_degree": 1,
+      "cycle": 4,
+      "cycle_kind": "type",
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    },
+    {
+      "id": "f.ts",
+      "name": "f.ts",
+      "language": "TypeScript",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 1,
+      "out_degree": 1,
+      "cycle": 4,
+      "cycle_kind": "type",
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    },
+    {
+      "id": "g.ts",
+      "name": "g.ts",
+      "language": "TypeScript",
+      "lines": 1,
+      "symbols": [
+        {
+          "name": "G",
+          "qualified": "G",
+          "kind": "interface",
+          "line": 1,
+          "end_line": null,
+          "complexity": null
+        }
+      ],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 2,
+      "out_degree": 1,
+      "cycle": 1,
+      "cycle_kind": "runtime",
+      "runtime_cycle": 2,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    },
+    {
+      "id": "h.ts",
+      "name": "h.ts",
+      "language": "TypeScript",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 1,
+      "out_degree": 2,
+      "cycle": 1,
+      "cycle_kind": "runtime",
+      "runtime_cycle": 2,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    },
+    {
+      "id": "i.ts",
+      "name": "i.ts",
+      "language": "TypeScript",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 1,
+      "out_degree": 1,
+      "cycle": 1,
+      "cycle_kind": "runtime",
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    }
+  ],
+  "edges": [
+    {
+      "source": "a.ts",
+      "target": "b.ts",
+      "kinds": [
+        "import"
+      ],
+      "type_kinds": [
+        "import type"
+      ],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": true
+    },
+    {
+      "source": "b.ts",
+      "target": "a.ts",
+      "kinds": [
+        "import"
+      ],
+      "type_kinds": [
+        "import type"
+      ],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": true
+    },
+    {
+      "source": "c.ts",
+      "target": "d.ts",
+      "kinds": [
+        "import"
+      ],
+      "type_kinds": [],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": false
+    },
+    {
+      "source": "d.ts",
+      "target": "c.ts",
+      "kinds": [
+        "import"
+      ],
+      "type_kinds": [],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": false
+    },
+    {
+      "source": "e.ts",
+      "target": "f.ts",
+      "kinds": [
+        "import"
+      ],
+      "type_kinds": [],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": false
+    },
+    {
+      "source": "f.ts",
+      "target": "e.ts",
+      "kinds": [
+        "export"
+      ],
+      "type_kinds": [
+        "export type"
+      ],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": true
+    },
+    {
+      "source": "g.ts",
+      "target": "h.ts",
+      "kinds": [
+        "import"
+      ],
+      "type_kinds": [],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": false
+    },
+    {
+      "source": "h.ts",
+      "target": "g.ts",
+      "kinds": [
+        "import"
+      ],
+      "type_kinds": [],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": false
+    },
+    {
+      "source": "h.ts",
+      "target": "i.ts",
+      "kinds": [
+        "import"
+      ],
+      "type_kinds": [],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": false
+    },
+    {
+      "source": "i.ts",
+      "target": "g.ts",
+      "kinds": [
+        "import"
+      ],
+      "type_kinds": [
+        "import type"
+      ],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": true
+    }
+  ],
+  "cycles": [
+    [
+      "g.ts",
+      "h.ts",
+      "i.ts"
+    ],
+    [
+      "a.ts",
+      "b.ts"
+    ],
+    [
+      "c.ts",
+      "d.ts"
+    ],
+    [
+      "e.ts",
+      "f.ts"
+    ]
+  ],
+  "runtime_cycles": [
+    [
+      "c.ts",
+      "d.ts"
+    ],
+    [
+      "g.ts",
+      "h.ts"
+    ]
+  ],
+  "cycle_groups": [
+    {
+      "files": [
+        "g.ts",
+        "h.ts",
+        "i.ts"
+      ],
+      "kind": "runtime"
+    },
+    {
+      "files": [
+        "a.ts",
+        "b.ts"
+      ],
+      "kind": "type"
+    },
+    {
+      "files": [
+        "c.ts",
+        "d.ts"
+      ],
+      "kind": "runtime"
+    },
+    {
+      "files": [
+        "e.ts",
+        "f.ts"
+      ],
+      "kind": "type"
+    }
+  ],
+  "summary": {
+    "top_incoming": [
+      {
+        "id": "g.ts",
+        "in_degree": 2
+      },
+      {
+        "id": "a.ts",
+        "in_degree": 1
+      },
+      {
+        "id": "b.ts",
+        "in_degree": 1
+      },
+      {
+        "id": "c.ts",
+        "in_degree": 1
+      },
+      {
+        "id": "d.ts",
+        "in_degree": 1
+      }
+    ],
+    "top_outgoing": [
+      {
+        "id": "h.ts",
+        "out_degree": 2
+      },
+      {
+        "id": "a.ts",
+        "out_degree": 1
+      },
+      {
+        "id": "b.ts",
+        "out_degree": 1
+      },
+      {
+        "id": "c.ts",
+        "out_degree": 1
+      },
+      {
+        "id": "d.ts",
+        "out_degree": 1
+      }
+    ],
+    "isolated": [],
+    "cycle_groups": [
+      {
+        "files": [
+          "g.ts",
+          "h.ts",
+          "i.ts"
+        ],
+        "kind": "runtime"
+      },
+      {
+        "files": [
+          "a.ts",
+          "b.ts"
+        ],
+        "kind": "type"
+      },
+      {
+        "files": [
+          "c.ts",
+          "d.ts"
+        ],
+        "kind": "runtime"
+      },
+      {
+        "files": [
+          "e.ts",
+          "f.ts"
+        ],
+        "kind": "type"
+      }
+    ],
+    "explanations": {
+      "top_incoming": "Files imported by the largest number of other analyzed files. The count describes coupling; it is not a quality score.",
+      "top_outgoing": "Files that import the largest number of other analyzed files. The count describes fan-out; it is not a quality score.",
+      "cycles": "Each group is a strongly connected component in the static import graph. A cycle is a structural observation, not proof of a runtime error. Type-dependent groups lose all cycles when type-only edges are removed. A runtime group contains at least one potential runtime cycle, possibly involving only a subset of files.",
+      "isolated": "Files with no detected internal imports and no analyzed files that import them. They may still use external packages or serve as entry points."
+    }
+  },
+  "diagnostics": [],
+  "truncated": false,
+  "stats": {
+    "files": 9,
+    "lines": 9,
+    "dependencies": 10,
+    "type_dependencies": 4,
+    "cycles": 4,
+    "runtime_cycles": 2,
+    "type_cycles": 2,
+    "symbols": 4,
+    "resolved_calls": 0,
+    "languages": {
+      "TypeScript": 9
+    }
+  }
+}

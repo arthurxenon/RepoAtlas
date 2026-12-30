@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "name": "relative",
+  "nodes": [
+    {
+      "id": "pkg/__init__.py",
+      "name": "__init__.py",
+      "language": "Python",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 0,
+      "out_degree": 0,
+      "cycle": null,
+      "cycle_kind": null,
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "pkg"
+    },
+    {
+      "id": "pkg/a.py",
+      "name": "a.py",
+      "language": "Python",
+      "lines": 2,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 1,
+      "out_degree": 1,
+      "cycle": 1,
+      "cycle_kind": "runtime",
+      "runtime_cycle": 1,
+      "is_test": false,
+      "is_config": false,
+      "directory": "pkg"
+    },
+    {
+      "id": "pkg/b.py",
+      "name": "b.py",
+      "language": "Python",
+      "lines": 2,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 1,
+      "out_degree": 1,
+      "cycle": 1,
+      "cycle_kind": "runtime",
+      "runtime_cycle": 1,
+      "is_test": false,
+      "is_config": false,
+      "directory": "pkg"
+    }
+  ],
+  "edges": [
+    {
+      "source": "pkg/a.py",
+      "target": "pkg/b.py",
+      "kinds": [
+        "from import"
+      ],
+      "type_kinds": [],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": false
+    },
+    {
+      "source": "pkg/b.py",
+      "target": "pkg/a.py",
+      "kinds": [
+        "from import"
+      ],
+      "type_kinds": [],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": false
+    }
+  ],
+  "cycles": [
+    [
+      "pkg/a.py",
+      "pkg/b.py"
+    ]
+  ],
+  "runtime_cycles": [
+    [
+      "pkg/a.py",
+      "pkg/b.py"
+    ]
+  ],
+  "cycle_groups": [
+    {
+      "files": [
+        "pkg/a.py",
+        "pkg/b.py"
+      ],
+      "kind": "runtime"
+    }
+  ],
+  "summary": {
+    "top_incoming": [
+      {
+        "id": "pkg/a.py",
+        "in_degree": 1
+      },
+      {
+        "id": "pkg/b.py",
+        "in_degree": 1
+      }
+    ],
+    "top_outgoing": [
+      {
+        "id": "pkg/a.py",
+        "out_degree": 1
+      },
+      {
+        "id": "pkg/b.py",
+        "out_degree": 1
+      }
+    ],
+    "isolated": [
+      "pkg/__init__.py"
+    ],
+    "cycle_groups": [
+      {
+        "files": [
+          "pkg/a.py",
+          "pkg/b.py"
+        ],
+        "kind": "runtime"
+      }
+    ],
+    "explanations": {
+      "top_incoming": "Files imported by the largest number of other analyzed files. The count describes coupling; it is not a quality score.",
+      "top_outgoing": "Files that import the largest number of other analyzed files. The count describes fan-out; it is not a quality score.",
+      "cycles": "Each group is a strongly connected component in the static import graph. A cycle is a structural observation, not proof of a runtime error. Type-dependent groups lose all cycles when type-only edges are removed. A runtime group contains at least one potential runtime cycle, possibly involving only a subset of files.",
+      "isolated": "Files with no detected internal imports and no analyzed files that import them. They may still use external packages or serve as entry points."
+    }
+  },
+  "diagnostics": [],
+  "truncated": false,
+  "stats": {
+    "files": 3,
+    "lines": 5,
+    "dependencies": 2,
+    "type_dependencies": 0,
+    "cycles": 1,
+    "runtime_cycles": 1,
+    "type_cycles": 0,
+    "symbols": 0,
+    "resolved_calls": 0,
+    "languages": {
+      "Python": 3
+    }
+  }
+}

@@ -1,0 +1,54 @@
+"""Command-line interface for RepoAtlas."""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import __version__
+from .analyzer import analyze
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="repoatlas", description="Explore your repository's architecture locally.")
+    parser.add_argument("--version", action="version", version=__version__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("doctor", help="Check interpreter, Git and parser grammars")
+    scan = commands.add_parser("scan", help="Analyze a repository and emit a JSON report")
+    scan.add_argument("path", nargs="?", default=".")
+    scan.add_argument("-o", "--output", type=Path, help="Output file (default: standard output)")
+    scan.add_argument("--max-files", type=int, default=3000)
+    serve = commands.add_parser("serve", help="Start the local interactive explorer")
+    serve.add_argument("path", nargs="?", default=".")
+    serve.add_argument("--port", type=int, default=8765)
+    serve.add_argument("--no-browser", action="store_true")
+    serve.add_argument("--max-files", type=int, default=3000)
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "doctor":
+            from .doctor import doctor
+            return doctor()
+        if args.command == "scan":
+            report = analyze(args.path, args.max_files)
+            for item in report["diagnostics"]:
+                if item["message"].startswith("Tree-sitter unavailable"):
+                    print(item["message"], file=sys.stderr)
+            content = json.dumps(report, ensure_ascii=True, indent=2) + "\n"
+            if args.output:
+                args.output.write_text(content, encoding="utf-8")
+                print(f"Report saved to {args.output}", file=sys.stderr)
+            else:
+                print(content, end="")
+        else:
+            from .server import serve_local
+
+            serve_local(args.path, args.port, args.max_files, not args.no_browser)
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"RepoAtlas: {exc}\n")
+    except KeyboardInterrupt:
+        print("\nStopped RepoAtlas.", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

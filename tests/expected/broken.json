@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "name": "broken",
+  "nodes": [
+    {
+      "id": "bad.py",
+      "name": "bad.py",
+      "language": "Python",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": "invalid syntax (bad.py, line 1)",
+      "in_degree": 0,
+      "out_degree": 0,
+      "cycle": null,
+      "cycle_kind": null,
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    },
+    {
+      "id": "ok.py",
+      "name": "ok.py",
+      "language": "Python",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [
+        "os"
+      ],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 0,
+      "out_degree": 0,
+      "cycle": null,
+      "cycle_kind": null,
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    }
+  ],
+  "edges": [],
+  "cycles": [],
+  "runtime_cycles": [],
+  "cycle_groups": [],
+  "summary": {
+    "top_incoming": [],
+    "top_outgoing": [],
+    "isolated": [
+      "bad.py",
+      "ok.py"
+    ],
+    "cycle_groups": [],
+    "explanations": {
+      "top_incoming": "Files imported by the largest number of other analyzed files. The count describes coupling; it is not a quality score.",
+      "top_outgoing": "Files that import the largest number of other analyzed files. The count describes fan-out; it is not a quality score.",
+      "cycles": "Each group is a strongly connected component in the static import graph. A cycle is a structural observation, not proof of a runtime error. Type-dependent groups lose all cycles when type-only edges are removed. A runtime group contains at least one potential runtime cycle, possibly involving only a subset of files.",
+      "isolated": "Files with no detected internal imports and no analyzed files that import them. They may still use external packages or serve as entry points."
+    }
+  },
+  "diagnostics": [
+    {
+      "path": "bad.py",
+      "message": "invalid syntax (bad.py, line 1)"
+    }
+  ],
+  "truncated": false,
+  "stats": {
+    "files": 2,
+    "lines": 2,
+    "dependencies": 0,
+    "type_dependencies": 0,
+    "cycles": 0,
+    "runtime_cycles": 0,
+    "type_cycles": 0,
+    "symbols": 0,
+    "resolved_calls": 0,
+    "languages": {
+      "Python": 2
+    }
+  }
+}

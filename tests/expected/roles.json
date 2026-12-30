@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "name": "roles",
+  "nodes": [
+    {
+      "id": "src/core.ts",
+      "name": "core.ts",
+      "language": "TypeScript",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 2,
+      "out_degree": 0,
+      "cycle": null,
+      "cycle_kind": null,
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "src"
+    },
+    {
+      "id": "tests/core.test.ts",
+      "name": "core.test.ts",
+      "language": "TypeScript",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 0,
+      "out_degree": 1,
+      "cycle": null,
+      "cycle_kind": null,
+      "runtime_cycle": null,
+      "is_test": true,
+      "is_config": false,
+      "directory": "tests"
+    },
+    {
+      "id": "vite.config.ts",
+      "name": "vite.config.ts",
+      "language": "TypeScript",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 0,
+      "out_degree": 1,
+      "cycle": null,
+      "cycle_kind": null,
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": true,
+      "directory": "."
+    }
+  ],
+  "edges": [
+    {
+      "source": "tests/core.test.ts",
+      "target": "src/core.ts",
+      "kinds": [
+        "import"
+      ],
+      "type_kinds": [],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": false
+    },
+    {
+      "source": "vite.config.ts",
+      "target": "src/core.ts",
+      "kinds": [
+        "import"
+      ],
+      "type_kinds": [],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": false
+    }
+  ],
+  "cycles": [],
+  "runtime_cycles": [],
+  "cycle_groups": [],
+  "summary": {
+    "top_incoming": [
+      {
+        "id": "src/core.ts",
+        "in_degree": 2
+      }
+    ],
+    "top_outgoing": [
+      {
+        "id": "tests/core.test.ts",
+        "out_degree": 1
+      },
+      {
+        "id": "vite.config.ts",
+        "out_degree": 1
+      }
+    ],
+    "isolated": [],
+    "cycle_groups": [],
+    "explanations": {
+      "top_incoming": "Files imported by the largest number of other analyzed files. The count describes coupling; it is not a quality score.",
+      "top_outgoing": "Files that import the largest number of other analyzed files. The count describes fan-out; it is not a quality score.",
+      "cycles": "Each group is a strongly connected component in the static import graph. A cycle is a structural observation, not proof of a runtime error. Type-dependent groups lose all cycles when type-only edges are removed. A runtime group contains at least one potential runtime cycle, possibly involving only a subset of files.",
+      "isolated": "Files with no detected internal imports and no analyzed files that import them. They may still use external packages or serve as entry points."
+    }
+  },
+  "diagnostics": [],
+  "truncated": false,
+  "stats": {
+    "files": 3,
+    "lines": 3,
+    "dependencies": 2,
+    "type_dependencies": 0,
+    "cycles": 0,
+    "runtime_cycles": 0,
+    "type_cycles": 0,
+    "symbols": 0,
+    "resolved_calls": 0,
+    "languages": {
+      "TypeScript": 3
+    }
+  }
+}

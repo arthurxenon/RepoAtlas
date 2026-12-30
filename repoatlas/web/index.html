@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15191f">
+  <title>RepoAtlas — Repository explorer</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/views.js"></script>
+  <script defer src="/app.js"></script>
+  <script defer src="/explorer.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">R</span><div>RepoAtlas<span class="version">0.1.5</span></div></div>
+    <form id="scan-form" class="scan-form">
+      <label class="sr-only" for="repository">Repository directory</label>
+      <input id="repository" list="recent" placeholder="Path to a local repository" autocomplete="off" spellcheck="false" required>
+      <button type="submit" class="primary" id="scan-button">Analyze</button>
+      <datalist id="recent"></datalist>
+    </form>
+    <button id="clear-history">Clear history</button>
+    <button id="reset">Reset settings</button>
+    <button id="export-button" class="outline" disabled>Export JSON</button>
+  </header>
+  <div id="status" class="status" role="status">Connecting to local analyzer…</div>
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="section-heading"><h2 id="repo-name">Repository</h2><span id="file-count" class="muted"></span></div>
+      <div class="search-wrap"><label class="sr-only" for="file-search">Find a file</label><input id="file-search" type="search" placeholder="Find a file…"></div>
+      <div class="filter-toolbar"><label><input id="cycles-only" type="checkbox"> Cycles only</label><select id="language" aria-label="Language"><option value="all">All languages</option></select></div>
+      <div class="filter-stack">
+        <label class="sr-only" for="directory">Directory</label>
+        <select id="directory" aria-label="Directory"><option value="all">All directories</option></select>
+        <label><input id="hide-tests" type="checkbox"> Hide tests</label>
+        <label><input id="hide-config" type="checkbox"> Hide config</label>
+        <label><input id="hide-type-only" type="checkbox"> Hide type-only deps</label>
+      </div>
+      <div id="file-list" class="file-list"><p class="empty">Scan a repository to explore its files.</p></div>
+      <div id="legend" class="legend"><span><i class="dot python"></i>Python</span><span><i class="dot javascript"></i>JavaScript</span><span><i class="dot typescript"></i>TypeScript</span></div>
+    </aside>
+    <section class="center">
+      <div class="stats" id="stats">
+        <div><span>Files</span><strong id="metric-files">—</strong></div><div><span>Physical lines</span><strong id="metric-lines">—</strong></div><div><span>Dependencies</span><strong id="metric-edges">—</strong></div><div><span>Cycle groups</span><strong id="metric-cycles">—</strong></div>
+      </div>
+      <section class="graph-panel">
+        <div class="graph-header">
+          <nav class="graph-controls" id="modes" aria-label="Visualization">
+            <button class="toggle" data-mode="overview">Overview</button>
+            <button class="toggle active" data-mode="all" id="all-view">File graph</button>
+            <button class="toggle" data-mode="hierarchy">Hierarchical</button>
+            <button class="toggle" data-mode="matrix">Matrix</button>
+            <button class="toggle" data-mode="focus" id="focus-view" disabled>Focus</button>
+          </nav>
+          <div class="graph-controls" id="options">
+            <label hidden id="groups-label"><input type="checkbox" id="groups"> Groups</label>
+            <select hidden id="sort" aria-label="Sort matrix"><option>Directory</option><option>Name</option><option>Degree</option></select>
+            <label hidden id="depth-label">Depth <input type="number" id="depth" min="1" max="99" value="1"></label>
+            <button hidden id="collapse">Collapse all</button>
+            <label hidden id="hops-label">Hops <select id="hops"><option>1</option><option>2</option><option>3</option></select></label>
+            <select hidden id="direction" aria-label="Direction"><option value="both">Both directions</option><option value="in">Incoming</option><option value="out">Outgoing</option></select>
+            <label id="neighbors-label"><input type="checkbox" id="neighbors"> Neighbors only</label>
+            <button id="layout-free" class="toggle active">Free</button><button id="layout-dirs" class="toggle">Directories</button>
+            <button id="labels-toggle" class="toggle active" aria-pressed="true">Labels</button><button id="fit-button">Fit</button>
+          </div>
+          <p id="graph-caption">Explore file dependencies</p>
+        </div>
+        <div id="matrix" hidden><div id="extent"><canvas id="grid" aria-label="Dependency matrix"></canvas></div></div>
+        <div class="canvas-wrap" id="canvas-wrap"><canvas id="graph" aria-label="Interactive file dependency graph"></canvas><div class="graph-empty" id="graph-empty">No files to display</div><div class="canvas-actions"><button id="zoom-out" title="Zoom out">−</button><span id="zoom-level">100%</span><button id="zoom-in" title="Zoom in">+</button></div></div>
+        <footer class="graph-footer"><span>Drag to pan · Scroll to zoom · Select a node</span><span><i class="edge-sample"></i> Import <i class="out-sample"></i> Outgoing <i class="in-sample"></i> Incoming <i class="cycle-sample"></i> Cycle <i class="type-sample"></i> Type-only · * Mixed</span></footer>
+      </section>
+      <div class="bottom-bar"><span id="summary">Static analysis · Local only</span><button id="diagnostic-button" class="text-button">Diagnostics <span id="diagnostic-count">0</span></button></div>
+    </section>
+    <aside class="inspector">
+      <div class="section-heading"><h2 id="inspector-title">File details</h2><button id="clear-selection" class="text-button" title="Clear selection" hidden>Clear</button></div>
+      <div id="detail" class="detail"><div class="empty detail-empty">Select a file or a graph node to inspect its imports, symbols and calls.</div></div>
+    </aside>
+  </main>
+  <dialog id="diagnostics"><div class="dialog-head"><h2>Diagnostics and architecture summary</h2><button id="close-diagnostics">Close</button></div><div id="architecture-summary"></div><div id="diagnostic-list"></div></dialog>
+</body>
+</html>

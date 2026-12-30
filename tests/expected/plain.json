@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "name": "plain",
+  "nodes": [
+    {
+      "id": "helper.py",
+      "name": "helper.py",
+      "language": "Python",
+      "lines": 2,
+      "symbols": [
+        {
+          "name": "run",
+          "qualified": "run",
+          "kind": "function",
+          "line": 1,
+          "end_line": 2,
+          "complexity": 1
+        }
+      ],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 1,
+      "out_degree": 0,
+      "cycle": null,
+      "cycle_kind": null,
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    },
+    {
+      "id": "main.py",
+      "name": "main.py",
+      "language": "Python",
+      "lines": 2,
+      "symbols": [],
+      "calls": [
+        {
+          "caller": "<module>",
+          "name": "run",
+          "line": 2,
+          "target": {
+            "file": "helper.py",
+            "symbol": "run"
+          }
+        }
+      ],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 0,
+      "out_degree": 1,
+      "cycle": null,
+      "cycle_kind": null,
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    }
+  ],
+  "edges": [
+    {
+      "source": "main.py",
+      "target": "helper.py",
+      "kinds": [
+        "from import"
+      ],
+      "type_kinds": [],
+      "lines": [
+        1
+      ],
+      "count": 1,
+      "type_only": false
+    }
+  ],
+  "cycles": [],
+  "runtime_cycles": [],
+  "cycle_groups": [],
+  "summary": {
+    "top_incoming": [
+      {
+        "id": "helper.py",
+        "in_degree": 1
+      }
+    ],
+    "top_outgoing": [
+      {
+        "id": "main.py",
+        "out_degree": 1
+      }
+    ],
+    "isolated": [],
+    "cycle_groups": [],
+    "explanations": {
+      "top_incoming": "Files imported by the largest number of other analyzed files. The count describes coupling; it is not a quality score.",
+      "top_outgoing": "Files that import the largest number of other analyzed files. The count describes fan-out; it is not a quality score.",
+      "cycles": "Each group is a strongly connected component in the static import graph. A cycle is a structural observation, not proof of a runtime error. Type-dependent groups lose all cycles when type-only edges are removed. A runtime group contains at least one potential runtime cycle, possibly involving only a subset of files.",
+      "isolated": "Files with no detected internal imports and no analyzed files that import them. They may still use external packages or serve as entry points."
+    }
+  },
+  "diagnostics": [],
+  "truncated": false,
+  "stats": {
+    "files": 2,
+    "lines": 4,
+    "dependencies": 1,
+    "type_dependencies": 0,
+    "cycles": 0,
+    "runtime_cycles": 0,
+    "type_cycles": 0,
+    "symbols": 1,
+    "resolved_calls": 1,
+    "languages": {
+      "Python": 2
+    }
+  }
+}

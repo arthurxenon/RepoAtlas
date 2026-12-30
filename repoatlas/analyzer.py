@@ -1,0 +1,70 @@
+"""Public facade and composition of built-in language analyzers."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from . import files
+from .files import IGNORED, MAX_BYTES, classify_file
+from .graph import build_graph, strongly_connected
+from .ir import Diagnostic, SourceFile
+from .languages import Analyzer, registry
+from .languages.javascript import JAVASCRIPT, TYPESCRIPT
+from .languages.python import PYTHON, PythonVisitor
+from .metrics import architecture_summary
+from .report import make_report
+
+BUILTINS = (PYTHON, JAVASCRIPT, TYPESCRIPT)
+LANGUAGES = {suffix: engine.language for suffix, engine in registry(BUILTINS).items()}
+
+
+def discover(root: Path):
+    yield from files.discover(root, LANGUAGES)
+
+
+def analyze(root: str | Path, max_files: int = 3000) -> dict:
+    return run_analysis(root, max_files, BUILTINS)
+
+
+def run_analysis(root: str | Path, max_files: int, analyzers: tuple[Analyzer, ...]) -> dict:
+    if isinstance(root, str) and not root.strip():
+        raise ValueError("A repository directory is required")
+    root = Path(root).expanduser().resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("Choose a directory, not a file")
+    if not 1 <= max_files <= 20000:
+        raise ValueError("max_files must be between 1 and 20000")
+    engines = registry(analyzers)
+    sources = {}
+    factories = {}
+    diagnostics = []
+    truncated = False
+    for count, path in enumerate(files.discover(root, engines)):
+        if count >= max_files:
+            truncated = True
+            break
+        ident = path.relative_to(root).as_posix()
+        engine = engines[path.suffix.lower()]
+        factories[ident] = engine.resolver
+        file = SourceFile(ident, engine.language, engine.module(ident))
+        sources[ident] = file
+        try:
+            source = engine.decode(files.read_source(path))
+            file.lines = len(source.splitlines())
+            file.syntax = engine.parse(source, ident)
+            if file.syntax.issues:
+                file.error = file.syntax.issues[0]
+                diagnostics.extend(Diagnostic(ident, issue) for issue in file.syntax.issues)
+        except (OSError, UnicodeError, SyntaxError, ValueError, RecursionError) as exc:
+            file.error = str(exc)
+            diagnostics.append(Diagnostic(ident, file.error, getattr(exc, "lineno", None)))
+
+    # JS and TS share the same resolver and can reference each other.
+    resolvers = {factory: factory(sources, diagnostics) for factory in dict.fromkeys(factories.values())}
+    for resolver in resolvers.values():
+        if hasattr(resolver, "configure_root"):
+            resolver.configure_root(root)
+    resolved = {path: resolvers[factories[path]].resolve(file) for path, file in sources.items()}
+    graph = build_graph(sources, (dep for result in resolved.values() for dep in result.dependencies))
+    if truncated:
+        diagnostics.append(Diagnostic("", f"Stopped at the {max_files} file limit; results are incomplete."))
+    return make_report(root, sources, resolved, graph, diagnostics, truncated)

@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "name": "js",
+  "nodes": [
+    {
+      "id": "fake.js",
+      "name": "fake.js",
+      "language": "JavaScript",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 0,
+      "out_degree": 0,
+      "cycle": null,
+      "cycle_kind": null,
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    },
+    {
+      "id": "lazy.js",
+      "name": "lazy.js",
+      "language": "JavaScript",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 1,
+      "out_degree": 0,
+      "cycle": null,
+      "cycle_kind": null,
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    },
+    {
+      "id": "lib/index.js",
+      "name": "index.js",
+      "language": "JavaScript",
+      "lines": 1,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 1,
+      "out_degree": 0,
+      "cycle": null,
+      "cycle_kind": null,
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "lib"
+    },
+    {
+      "id": "main.js",
+      "name": "main.js",
+      "language": "JavaScript",
+      "lines": 8,
+      "symbols": [],
+      "calls": [],
+      "external": [],
+      "unresolved": [],
+      "parse_error": null,
+      "in_degree": 0,
+      "out_degree": 2,
+      "cycle": null,
+      "cycle_kind": null,
+      "runtime_cycle": null,
+      "is_test": false,
+      "is_config": false,
+      "directory": "."
+    }
+  ],
+  "edges": [
+    {
+      "source": "main.js",
+      "target": "lazy.js",
+      "kinds": [
+        "dynamic import"
+      ],
+      "type_kinds": [],
+      "lines": [
+        7
+      ],
+      "count": 1,
+      "type_only": false
+    },
+    {
+      "source": "main.js",
+      "target": "lib/index.js",
+      "kinds": [
+        "export",
+        "require"
+      ],
+      "type_kinds": [],
+      "lines": [
+        5,
+        6
+      ],
+      "count": 2,
+      "type_only": false
+    }
+  ],
+  "cycles": [],
+  "runtime_cycles": [],
+  "cycle_groups": [],
+  "summary": {
+    "top_incoming": [
+      {
+        "id": "lazy.js",
+        "in_degree": 1
+      },
+      {
+        "id": "lib/index.js",
+        "in_degree": 1
+      }
+    ],
+    "top_outgoing": [
+      {
+        "id": "main.js",
+        "out_degree": 2
+      }
+    ],
+    "isolated": [
+      "fake.js"
+    ],
+    "cycle_groups": [],
+    "explanations": {
+      "top_incoming": "Files imported by the largest number of other analyzed files. The count describes coupling; it is not a quality score.",
+      "top_outgoing": "Files that import the largest number of other analyzed files. The count describes fan-out; it is not a quality score.",
+      "cycles": "Each group is a strongly connected component in the static import graph. A cycle is a structural observation, not proof of a runtime error. Type-dependent groups lose all cycles when type-only edges are removed. A runtime group contains at least one potential runtime cycle, possibly involving only a subset of files.",
+      "isolated": "Files with no detected internal imports and no analyzed files that import them. They may still use external packages or serve as entry points."
+    }
+  },
+  "diagnostics": [],
+  "truncated": false,
+  "stats": {
+    "files": 4,
+    "lines": 11,
+    "dependencies": 2,
+    "type_dependencies": 0,
+    "cycles": 0,
+    "runtime_cycles": 0,
+    "type_cycles": 0,
+    "symbols": 0,
+    "resolved_calls": 0,
+    "languages": {
+      "JavaScript": 4
+    }
+  }
+}

@@ -1,0 +1,35 @@
+# Changelog
+
+## 0.1.5
+
+- Prevented simultaneous Windows listeners on one port. Startup prints the active version.
+- Standard pip installation includes Tree-sitter and both grammar packages. Added doctor and actionable lexical fallback diagnostics.
+- Cached JS/TS candidates per scan, bounded file reads and checked Windows reparse points.
+- Added mixed lexical import flags, regression cases and reproducible profiling tools.
+- Improved directory aggregation, SCC layout, matrix navigation and list pagination. Saved per-project preferences locally.
+- Preserved schema 1, the Python facade and existing commands. No new call graph.
+
+
+## 0.1.4
+
+- Added optional Tree-sitter JS/JSX/TS/TSX syntax analysis, lexical fallback diagnostics, symbol ranges and per-reference import details.
+- Added nearest tsconfig baseUrl and paths lookup, extension substitutions and ambiguity diagnostics.
+- Added Overview, SCC-based Hierarchical and scrollable Matrix views, directed Focus depth and neighbor filtering.
+- Extended diagnostics with directory coupling and cycles, combined file degree and unresolved references.
+- Retained CLI, Python and HTTP entry points and schema 1. Added parser, imports, mixed flags and columns.
+- Added regression fixtures, browser projection tests and [validation results](docs/validation.md).
+
+## 0.1.3
+
+- Split file discovery, language analysis, dependency graphs, metrics and schema 1 serialization behind the existing analyze() entry point.
+- Separated syntax records from resolved dependencies and call targets. Python and JS/TS now use the same internal analyzer contract.
+- Added a test-only analyzer, graph and resolution tests, and complete v0.1.2 report snapshots for seven repositories.
+- Updated version metadata and the dashboard version label. No language, endpoint, CLI option or runtime dependency was added.
+
+## 0.1.2
+
+- Restored schema 1 import and export names in `edges[].kinds`. Read type-only declaration names from `type_kinds`. Mixed edges stay visible when type-only dependencies are hidden.
+- Fixed long import lists, re-exports of a symbol named `from`, and false literal matches in computed dynamic paths.
+- Reused runtime component membership to classify full groups. The inspector and graph now distinguish individual membership from group classification.
+- Preserved Focus across compatible filters, cleared hidden selections, separated reciprocal arrows and kept zoom when toggling labels.
+- Added seven fixture projects and CLI/API parity checks. The broken Python fixture intentionally produces a diagnostic when scanning this repository.
