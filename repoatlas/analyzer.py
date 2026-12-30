@@ -1,6 +1,7 @@
 """Public facade and composition of built-in language analyzers."""
 from __future__ import annotations
 
+from hashlib import sha256
 from pathlib import Path
 
 from . import files
@@ -30,7 +31,7 @@ def analyze_symbols(root: str | Path, max_files: int = 3000) -> dict:
     return run_analysis(root, max_files, BUILTINS, symbols=True)
 
 
-def run_analysis(root: str | Path, max_files: int, analyzers: tuple[Analyzer, ...], *, symbols=False) -> dict:
+def run_analysis(root: str | Path, max_files: int, analyzers: tuple[Analyzer, ...], *, symbols=False, fingerprints=None) -> dict:
     if isinstance(root, str) and not root.strip():
         raise ValueError("A repository directory is required")
     root = Path(root).expanduser().resolve(strict=True)
@@ -56,7 +57,11 @@ def run_analysis(root: str | Path, max_files: int, analyzers: tuple[Analyzer, ..
         file = SourceFile(ident, engine.language, engine.module(ident))
         sources[ident] = file
         try:
-            source = engine.decode(files.read_source(path))
+            raw = files.read_source(path)
+            if fingerprints is not None:
+                fingerprints[ident] = sha256(raw).digest()
+            source = engine.decode(raw)
+            del raw
             file.lines = len(source.splitlines())
             if symbols and engine in BUILTINS:
                 file.syntax = engine.parse(source, ident, keep_tree=True)

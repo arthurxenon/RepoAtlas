@@ -1,0 +1,127 @@
+"""End-to-end HTTP queries using the same handler as the loopback server."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from repoatlas.server import serve_local
+from repoatlas.symbol_api import Snapshot
+from test_server import FakeServer
+
+
+class SymbolApiTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        (self.root / "pkg").mkdir()
+        self.path = self.root / "pkg" / "code.py"
+        self.path.write_text("""def leaf(): pass
+def middle(): leaf()
+def entry(): middle(); unknown()
+def alt(): pass
+def alt(): pass
+def choice(): alt()
+class Base: pass
+class Derived(Base):
+    def work(self): entry()
+def construct(): Derived()
+def ref(): return leaf
+""")
+        (self.root / "other.py").write_text("def leaf(): pass\n")
+        with patch("repoatlas.server.ThreadingHTTPServer", FakeServer), \
+                patch.object(FakeServer, "serve_forever", lambda server: setattr(self, "server", server)):
+            serve_local(self.root, open_browser=False)
+        token = json.loads(self.server.request("GET", "/api/config")[1])["token"]
+        self.headers = {"X-RepoAtlas-Token": token, "Content-Type": "application/json"}
+        self.scan = self.post("scan", path=str(self.root))["scan"]
+
+    def post(self, route, expected=200, **data):
+        data.setdefault("scan", getattr(self, "scan", None))
+        status, body = self.server.request("POST", "/api/"+route, self.headers, json.dumps(data).encode())
+        self.assertEqual(status, expected, body[:250])
+        return json.loads(body)
+
+    def uid(self, name):
+        return self.post("symbols", q=name, directory="pkg")["items"][0]["id"]
+
+    def graph(self, name, **kwargs):
+        return self.post("neighborhood", id=self.uid(name), **kwargs)
+
+    def test_search(self):
+        rows = self.post("symbols", q="LEAF", language="Python", kind="function")["items"]
+        self.assertEqual(len({r["id"] for r in rows}), 2)
+        row, = self.post("symbols", q="Derived.work", file="pkg/code.py", kind="method")["items"]
+        self.assertEqual(row["parent"], self.uid("Derived"))
+        self.assertEqual(row["level"], 2)
+        self.assertEqual(self.post("symbols", language="TypeScript")["total"], 0)
+
+    def test_bfs(self):
+        for direction, depth, names in [("in", 1, {"middle", "entry"}),
+                                        ("out", 1, {"middle", "leaf"}),
+                                        ("both", 2, {"middle", "leaf", "entry", "work"})]:
+            result = self.graph("middle", direction=direction, depth=depth)
+            self.assertEqual({n["name"] for n in result["nodes"]}, names)
+        self.assertEqual(len(self.graph("entry", direction="out", expand=[self.uid("middle")])["nodes"]), 3)
+
+    def test_limits_and_validation(self):
+        for limits in ({"nodes": 2}, {"edges": 1}):
+            result = self.graph("middle", **limits)
+            self.assertEqual((len(result["nodes"]), result["hiddenNodes"], result["hiddenEdges"]), (2, 1, 1))
+        for args in (dict(depth=0), dict(nodes=41), dict(edges=81), dict(kinds=["fake"]),
+                     dict(candidates=1), dict(direction="wrong")):
+            self.post("neighborhood", 400, id=self.uid("middle"), **args)
+
+    def test_kinds(self):
+        for name, kind in [("work", "member_of"), ("Derived", "inherits"), ("ref", "read"), ("construct", "new")]:
+            result = self.graph(name, kinds=[kind], direction="out")
+            self.assertEqual([e["kind"] for e in result["edges"]], [kind])
+
+    def test_alternatives(self):
+        self.assertFalse(self.graph("choice")["edges"])
+        result = self.graph("choice", candidates=True)
+        a, b = result["edges"]
+        self.assertEqual(a["firstSite"], b["firstSite"])
+        self.assertEqual(a["status"], "candidate")
+        self.assertEqual(len(result["items"][0]["targets"]), 2)
+        self.assertEqual(result["metrics"]["calls"], 1)
+        result = self.graph("entry")
+        self.assertEqual(result["metrics"]["unresolved_calls"], 1)
+        self.assertNotIn("unknown", [n["name"] for n in result["nodes"]])
+
+    def test_lazy_cache_and_invalidation(self):
+        with patch("repoatlas.server.Snapshot", wraps=Snapshot) as build:
+            self.post("scan", path=str(self.root))
+            build.assert_not_called()
+            self.post("symbols", 400)
+            self.scan = self.post("scan", path=str(self.root))["scan"]
+            self.uid("leaf")
+            self.uid("choice")
+            self.assertEqual(build.call_count, 1)
+            self.path.write_text("def changed(): pass")
+            self.post("source", 400, file="pkg/code.py")
+            self.scan = self.post("scan", path=str(self.root))["scan"]
+            self.assertEqual(self.post("symbols", q="choice")["total"], 0)
+            self.assertEqual(build.call_count, 2)
+
+    def test_source(self):
+        self.assertEqual(self.post("source", file="pkg/code.py", line=2)["lines"][1], "def middle(): leaf()")
+        for path in ("../other.py", "pkg/../other.py", "pkg\\code.py", str(self.path), ".git/config"):
+            self.post("source", 400, file=path)
+        for route in ("symbols", "neighborhood", "source"):
+            self.assertEqual(self.server.request("POST", "/api/"+route)[0], 403)
+        self.path.write_text("a" * 1048577)
+        self.post("source", 400, file="pkg/code.py")
+
+    def test_link_replacement(self):
+        self.post("symbols")
+        # Simulate a reparse point appearing after indexing, including on Windows without symlink privileges.
+        with patch("repoatlas.files._linked", side_effect=lambda p: p.name == "pkg"):
+            self.post("source", 400, file="pkg/code.py")
+
+    def test_paging(self):
+        self.path.write_text("".join(f"def numbered{i}(): pass\n" for i in range(52)))
+        first = self.post("symbols", q="numbered")
+        second = self.post("symbols", q="numbered", offset=40)
+        self.assertEqual([len(p["items"]) for p in (first, second)], [40, 12])

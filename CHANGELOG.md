@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0a3 (unreleased)
+
+- Added [Symbol Graph](docs/interactive-symbols.md) with a searchable declaration tree, bounded neighborhoods, branch expansion and keyboard navigation.
+- Added a site-based inspector, candidate groups, unresolved calls and read-only local source windows.
+- Added lazy, scan-scoped symbol, neighborhood and source queries to the loopback server.
+
 ## 0.2.0a2 (unreleased)
 
 - Added the [experimental symbol graph](docs/call-graph.md), Python queries, call metrics and separate resolved and expanded recursion analysis.

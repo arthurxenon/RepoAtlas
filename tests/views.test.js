@@ -80,3 +80,19 @@ test('layered layout is repeatable after filtering',()=>{
   const g=V.condense(V.filter(graph,{types:true}));
   assert.deepEqual([...V.layered(g)],[...V.layered(g)]);
 });
+
+const {symbolLayout}=require('../repoatlas/web/symbols.js');
+test('symbol ranks put callers left and targets right without merging names',()=>{
+  const rows=[0,-1,1,1].map((rank,id)=>({rank,id,name:'same'}));
+  const points=symbolLayout(rows);
+  assert.equal(points.size,4);
+  assert.ok(points.get(1).x<points.get(0).x && points.get(0).x<points.get(2).x);
+  assert.notEqual(points.get(2).y,points.get(3).y);
+  assert.deepEqual(points,symbolLayout(rows));
+});
+test('a wide frontier has distinct positions, including isolated root',()=>{
+  const rows=Array.from({length:40},(_,id)=>({id,rank:id?1:0}));
+  const points=symbolLayout(rows);
+  assert.equal(new Set([...points.values()].map(p=>JSON.stringify(p))).size,40);
+  assert.deepEqual(symbolLayout(rows.slice(0,1)).get(0),{x:0,y:0});
+});

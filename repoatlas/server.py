@@ -1,5 +1,6 @@
 """Loopback-only HTTP server. No external services or frontend dependencies."""
 
+import threading
 import errno
 import json
 import socket
@@ -11,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from . import __version__
+from .symbol_api import Snapshot
 from .analyzer import analyze
 
 
@@ -42,11 +44,13 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
     if not 0 <= port <= 65535:
         raise ValueError("port must be between 0 and 65535")
     token = secrets.token_urlsafe(32)
+    lock = threading.Lock()
+    current = {}
     assets = {
         "/": ("index.html", "text/html; charset=utf-8"),
         "/style.css": ("style.css", "text/css; charset=utf-8"),
         **{"/" + name: (name, "text/javascript; charset=utf-8")
-           for name in ("app.js", "views.js", "explorer.js")},
+           for name in ("app.js", "views.js", "explorer.js", "symbols.js")},
     }
 
     class Handler(BaseHTTPRequestHandler):
@@ -91,16 +95,31 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
             origin = self.headers.get("Origin")
             if origin and origin not in {f"http://127.0.0.1:{self.server.server_port}", f"http://localhost:{self.server.server_port}"}:
                 return self._json(403, {"error": "Invalid origin"})
-            if urlsplit(self.path).path != "/api/scan":
+            route = urlsplit(self.path).path
+            if route not in ("/api/scan", "/api/symbols", "/api/neighborhood", "/api/source"):
                 return self._json(404, {"error": "Not found"})
             try:
                 size = int(self.headers.get("Content-Length", "0"))
                 if not 0 < size <= 65536 or self.headers.get_content_type() != "application/json":
                     raise ValueError("Invalid request body")
                 request = json.loads(self.rfile.read(size))
-                if not isinstance(request, dict) or not isinstance(request.get("path"), str) or not request["path"].strip():
+                if not isinstance(request, dict):
+                    raise ValueError("Expected JSON object")
+                if route != "/api/scan":
+                    with lock:
+                        if not current or request.get("scan") != current["scan"]:
+                            raise ValueError("Stale scan. Analyze again.")
+                        if "snapshot" not in current:
+                            current["snapshot"] = Snapshot(current["root"], max_files)
+                        snapshot = current["snapshot"]
+                    return self._json(200, snapshot.query(route, request))
+                if not isinstance(request.get("path"), str) or not request["path"].strip():
                     raise ValueError("A repository directory is required")
                 report = analyze(request["path"], max_files=max_files)
+                report["scan"] = secrets.token_hex(16)
+                with lock:
+                    current.clear()
+                    current.update(scan=report["scan"], root=Path(report["root"]))
                 self._json(200, report)
             except (OSError, ValueError, RecursionError) as exc:
                 self._json(400, {"error": str(exc)})
