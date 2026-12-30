@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0b1 (unreleased)
+
+- Added [Dependency Path and Impact Analysis](docs/impact.md) for files and symbols with directional witnesses, limits, candidate tracking and JSON export.
+- Added local HTTP and Python queries, ranked fan-in/out, bounded transitive reach, recursion and unreferenced declaration review.
+- Added independent test/config exclusions, a calls-first inspector, scoped Python lambda positions and shorter graph labels.
+
 ## 0.2.0a3 (unreleased)
 
 - Added [Symbol Graph](docs/interactive-symbols.md) with a searchable declaration tree, bounded neighborhoods, branch expansion and keyboard navigation.

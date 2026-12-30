@@ -1,4 +1,4 @@
-# Interactive Symbol Graph · 0.2.0a3
+# Interactive Symbol Graph · 0.2.0b1
 
 ## Explore a declaration
 
@@ -23,7 +23,7 @@
    inspector to incoming, outgoing, candidates or unresolved calls. Click a
    related declaration to navigate or a coordinate to open a numbered source
    window. Coordinates are one-based, columns in UTF-8 bytes. Escape closes
-   the top dialog. Synthetic module, class_init and lambda contexts have no
+   the top dialog. Python lambda labels include scope and position. Synthetic module and class_init contexts have no
    declaration position. Their file link starts at line one.
 6. **← Files** restores the previous file workspace including pan and zoom.
    **Show in file graph** explicitly selects the declaring file, clearing
@@ -34,6 +34,12 @@ share its snapshot-local number and are grouped in the inspector. A single
 candidate can still be uncertain. Unresolved expressions have no target node.
 Resolved means a static binding under the [index rules](symbols.md). Runtime
 dispatch and actual execution remain unknown. See [relation semantics](call-graph.md).
+
+**Exclude tests** and **Exclude config** remove those declarations from search
+and neighborhood traversal except for an already selected root. The inspector
+still describes the complete index. Send `exclude` with any subset of
+`["is_test","is_config"]` to either route. [Impact](impact.md) uses a separate
+full-snapshot traversal.
 
 ## Loopback API
 
@@ -56,7 +62,7 @@ Origin checks as the file scan. The server accepts bodies up to 65536 bytes.
   Kinds are call, new, inherits, implements, extends_type, member_of, read,
   write. Returns ranked nodes (root first), grouped edges with firstSite,
   hiddenNodes, hiddenEdges, metrics, parent, items and total. Inspector section
-  accepts all, in, out, candidate or missing. Items carry side, relation,
+  defaults to calls in the UI. The API accepts calls, all, in, out, candidate or missing. Items carry side, relation,
   status, caller, targets and site coordinates where available.
 - Both lists use zero-based offsets in pages of 40. A site stays together
   even if the graph limit hides some targets.
@@ -94,8 +100,8 @@ Run from the project root with Playwright and Chrome installed.
 
     python -m unittest discover -s tests
     node --test tests/views.test.js
-    python -X utf8 -m tools.browser . . "C:\OpenCode\Outpost Zero"
-    python -X utf8 -m tools.browser_symbols . "C:\OpenCode\Outpost Zero"
+    python -X utf8 -m tools.browser . . "../example-project"
+    python -X utf8 -m tools.browser_symbols . "../example-project"
 
 89 Python and 11 JavaScript tests passed. Chrome 159 at 1366 × 768 exercised
 all five file views, lazy loading, Focus round-trip, search, source highlighting,

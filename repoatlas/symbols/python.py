@@ -86,6 +86,7 @@ class Visitor(ast.NodeVisitor):
 
     def visit_Lambda(self, node):
         body = Scope(self.scope.unit, "function", self.scope)
+        body.position = pos(node)
         self.parameters(node.args, body)
         Visitor(body).visit(node.body)
 

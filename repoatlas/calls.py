@@ -25,26 +25,55 @@ class Projection:
     def outgoing(self, uid):
         return tuple(self._out.get(uid, ()))
 
-    def _search(self, start, depth, reverse, stop=None):
+    def walk(self, start, depth, reverse=False, *, stop=None, budget=None,
+             alternatives=False, reasons=None):
+        """Yield BFS paths as linked (vertex, incoming traversal edge, parent) records."""
         if start not in self.nodes:
             raise KeyError(start)
         if depth is not None and depth < 0:
             raise ValueError("Negative depth")
-        parents = {start: None}
-        queue = deque([(start, 0)])
+        if reasons is None:
+            reasons = set()
+        seen = {start}
+        queue = deque([((start, None, None), 0)])
         adjacency, key = (self._in, "source") if reverse else (self._out, "target")
         while queue:
-            uid, distance = queue.popleft()
+            record, distance = queue.popleft()
+            uid = record[0]
+            yield record
             if uid == stop:
-                break
+                if alternatives:
+                    continue
+                return
+            links = adjacency.get(uid, ())
             if distance == depth:
+                if links:
+                    reasons.add("depth")
                 continue
-            for edge in adjacency.get(uid, ()):
+            if budget is not None and not budget[0]:
+                if links:
+                    reasons.add("work")
+                continue
+            if alternatives:
+                seen = set()
+                parent = record
+                while parent:
+                    seen.add(parent[0])
+                    parent = parent[2]
+            for edge in links:
+                if budget is not None:
+                    if not budget[0]:
+                        reasons.add("work")
+                        break
+                    budget[0] -= 1
                 child = edge[key]
-                if child not in parents:
-                    parents[child] = uid
-                    queue.append((child, distance + 1))
-        return parents
+                if child not in seen:
+                    seen.add(child)
+                    queue.append(((child, edge, record), distance + 1))
+
+    def _search(self, start, depth, reverse, stop=None):
+        return {uid: parent[0] if parent else None
+                for uid, _, parent in self.walk(start, depth, reverse, stop=stop)}
 
     def dependencies(self, start, depth=None, *, reverse=False):
         parents = self._search(start, depth, reverse)
@@ -94,6 +123,8 @@ class SymbolGraph:
                 owner = sid
                 self.nodes[sid] = dict(id=sid, file=scope["file"], scope=scope["parent"],
                                        name=kind, kind=kind, synthetic=True)
+                if "position" in scope:
+                    self.nodes[sid]["line"], self.nodes[sid]["column"] = scope["position"]
             owners[sid] = owner or owners[scope["parent"]]
             if scope["kind"] == "class":
                 self.nodes[sid] = dict(id=sid, file=scope["file"], scope=sid,

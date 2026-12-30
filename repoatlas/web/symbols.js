@@ -1,5 +1,10 @@
 'use strict';
 
+function shortSymbol(label) {
+  const chars=Array.from(label);
+  return chars.length>17?chars.slice(0,6).join('')+'…'+chars.slice(-10).join(''):label;
+}
+
 function symbolLayout(nodes) {
   const columns = new Map(), points = new Map();
   for (const node of nodes) {
@@ -14,7 +19,7 @@ function symbolLayout(nodes) {
   return points;
 }
 
-if (typeof module !== 'undefined') module.exports = {symbolLayout};
+if (typeof module !== 'undefined') module.exports = {symbolLayout,shortSymbol};
 
 const Symbols = typeof document === 'undefined' ? null : (() => {
   const dialog = $('symbols'), stage = $('sym-stage'), detail = $('sym-detail');
@@ -22,7 +27,7 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
     implements:'#ffa393',extends_type:'#df94cc',read:'#72dce8',write:'#ffb470'};
   const fields = ['q','directory','file','language','kind'];
   const pending = new Map();
-  let active, expanded, timer, previousFile, lastGraph, scanId, section='all';
+  let active, expanded, timer, previousFile, lastGraph, scanId, section='calls';
   const input = key => $('sym-'+key);
   const button = (label, action, style='') => {
     const b = el('button',label,style);
@@ -71,10 +76,11 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
     box.replaceChildren(prev,el('span',(end ? offset+1+'–'+end+' / ' : '')+result.total),next);
   }
 
+  const exclude = () => ['is_test','is_config'].filter(k=>input(k).checked);
   function search(offset=0) {
     clearTimeout(timer);
     const filters = Object.fromEntries(fields.map(k=>[k,input(k).value]));
-    request('symbols',{...filters,offset},result=>{
+    request('symbols',{...filters,offset,exclude:exclude()},result=>{
       if (!input('kind').options.length) fillSelect(input('kind'),result.types,'All kinds','');
       pager(input('pages'),offset,result,search);
       input('coverage').textContent = result.skipped+' files skipped'+(result.truncated?' · Scan truncated':'');
@@ -118,7 +124,6 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
 
   function choose(node) {
     active=node;
-    section='all';
     expanded=new Set();
     crumbs(node.file,node);
     highlight();
@@ -135,7 +140,7 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
       detail.replaceChildren();
       input('count').textContent='';
     }
-    request('neighborhood',{id:active.id,depth:+input('depth').value,direction:input('direction').value,
+    request('neighborhood',{id:active.id,exclude:exclude(),depth:+input('depth').value,direction:input('direction').value,
       nodes,edges:nodes===15?32:80,kinds,candidates:input('candidates').checked,expand:[...expanded],offset,section},r=>{
       lastGraph=r;
       if (!pageOnly) drawGraph(r);
@@ -181,13 +186,15 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
         select(n.file);
         rebuildGraph();
       }));
+    detail.append(Impact.launch(n));
+    if (!r.edges.length) detail.append(el('p','No visible links. Check direction, excluded files and relation types. Dynamic calls may be unresolved.','metric-note'));
     if (r.parent) detail.append(el('p','Parent scope · '+n.scope),link(r.parent));
     detail.append(el('p',m.callers+' resolved callers · '+m.targets+' unique resolved targets'),
       el('p',m.calls+' call sites · '+(m.calls-m.ambiguous-m.unresolved_calls)+' resolved · '+m.ambiguous+' candidate · '+m.unresolved_calls+' unresolved'),
       el('h3','Inspector · '+r.total));
     const filter=el('select');
     filter.setAttribute('aria-label','Inspector relations');
-    for(const [value,label] of Object.entries({all:'All relations',in:'Incoming',out:'Outgoing',
+    for(const [value,label] of Object.entries({calls:'Calls',all:'All relations',in:'Incoming',out:'Outgoing',
       candidate:'Candidates',missing:'Unresolved calls'})) filter.add(new Option(label,value));
     filter.value=section;
     filter.onchange=()=>{section=filter.value;graph(0,true);};
@@ -302,7 +309,7 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
       const item=action(g,name(n)+' · '+kind(n)+' · '+location(n),()=>choose(n));
       svg(item,'rect',{x:-94,y:-29,width:188,height:58,rx:8,fill:n.rank?'#202932':'#243f37',stroke:n.rank?'#556371':'#9be0c3'});
       const label=name(n);
-      svg(item,'text',{x:-84,y:-4,fill:'#e5e9ef','font-size':13},label.length>17?'…'+label.slice(-16):label);
+      svg(item,'text',{x:-84,y:-4,fill:'#e5e9ef','font-size':13},shortSymbol(label));
       const sub=kind(n)+' · '+n.file.split('/').pop()+(n.line?':'+n.line:'');
       svg(item,'text',{x:-84,y:15,fill:'#bdcad9','font-size':10},sub.length>29?sub.slice(0,11)+'…'+sub.slice(-16):sub);
       if(Math.abs(n.rank)>=+input('depth').value){
@@ -328,9 +335,18 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
     label.append(box,key.replace('_',' '));
     input('kinds').append(label);
   }
-  input('controls').onchange=()=>{expanded=new Set();graph();};
+  input('controls').onchange=e=>{
+    expanded=new Set();
+    if(e.target.id.startsWith('sym-is_')) search();
+    graph();
+  };
   input('search').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>search(),180);};
-  input('clear').onclick=()=>scope();
+  input('clear').onclick=()=>{
+    input('is_test').checked=input('is_config').checked=false;
+    scope();
+    expanded=new Set();
+    graph();
+  };
   input('back').onclick=()=>dialog.close();
   $('source-close').onclick=()=>$('source').close();
   $('symbol-open').onclick=()=>open(selection||'');
@@ -343,6 +359,7 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
     for(const c of pending.values()) c.abort();
     pending.clear();
     active=previousFile=lastGraph=null;
+    section='calls';
     stage.replaceChildren();
     detail.replaceChildren();
     input('list').replaceChildren();
@@ -371,7 +388,7 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
     } else if (!lastGraph && !pending.size) search();
     input('q').focus();
   }
-  return {open,reset};
+  return {open,reset,source,choose};
 })();
 
 

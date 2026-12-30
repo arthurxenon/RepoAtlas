@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 from . import __version__
 from .symbol_api import Snapshot
-from .analyzer import analyze
+from .analyzer import BUILTINS, run_analysis
 
 
 class ThreadingHTTPServer(_HTTPServer):
@@ -50,7 +50,7 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
         "/": ("index.html", "text/html; charset=utf-8"),
         "/style.css": ("style.css", "text/css; charset=utf-8"),
         **{"/" + name: (name, "text/javascript; charset=utf-8")
-           for name in ("app.js", "views.js", "explorer.js", "symbols.js")},
+           for name in ("app.js", "views.js", "explorer.js", "symbols.js", "impact.js")},
     }
 
     class Handler(BaseHTTPRequestHandler):
@@ -96,7 +96,7 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
             if origin and origin not in {f"http://127.0.0.1:{self.server.server_port}", f"http://localhost:{self.server.server_port}"}:
                 return self._json(403, {"error": "Invalid origin"})
             route = urlsplit(self.path).path
-            if route not in ("/api/scan", "/api/symbols", "/api/neighborhood", "/api/source"):
+            if route not in ("/api/scan", "/api/symbols", "/api/neighborhood", "/api/source", "/api/impact", "/api/path", "/api/architecture"):
                 return self._json(404, {"error": "Not found"})
             try:
                 size = int(self.headers.get("Content-Length", "0"))
@@ -110,16 +110,25 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
                         if not current or request.get("scan") != current["scan"]:
                             raise ValueError("Stale scan. Analyze again.")
                         if "snapshot" not in current:
-                            current["snapshot"] = Snapshot(current["root"], max_files)
+                            built = Snapshot(current["root"], max_files)
+                            current["changed"] = built.hashes != current["hashes"]
+                            current["snapshot"] = built
+                        if current["changed"] and route in ("/api/path", "/api/impact", "/api/architecture"):
+                            raise ValueError("Sources changed. Analyze again.")
                         snapshot = current["snapshot"]
-                    return self._json(200, snapshot.query(route, request))
+                    result = snapshot.query(route, request)
+                    with lock:
+                        if snapshot is not current.get("snapshot"):
+                            raise ValueError("Stale scan. Analyze again.")
+                    return self._json(200, result)
                 if not isinstance(request.get("path"), str) or not request["path"].strip():
                     raise ValueError("A repository directory is required")
-                report = analyze(request["path"], max_files=max_files)
+                hashes = {}
+                report = run_analysis(request["path"], max_files, BUILTINS, fingerprints=hashes)
                 report["scan"] = secrets.token_hex(16)
                 with lock:
                     current.clear()
-                    current.update(scan=report["scan"], root=Path(report["root"]))
+                    current.update(hashes=hashes, scan=report["scan"], root=Path(report["root"]))
                 self._json(200, report)
             except (OSError, ValueError, RecursionError) as exc:
                 self._json(400, {"error": str(exc)})

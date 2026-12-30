@@ -142,6 +142,7 @@ async function scan() {
     if (!response.ok) throw new Error(data.error || 'Analysis failed');
     const {scan: scanId, ...fileReport} = data;
     report = fileReport;
+    Impact.reset(scanId);
     Symbols.reset(scanId);
     files = new Map(report.nodes.map(node => [node.id, node]));
     openDirectories.clear(); openCycles.clear();
@@ -241,7 +242,7 @@ function renderInspector() {
   container.append(el('p',file.id,'detail-path'));
   const browse = el('button','Explore symbols →','detail-link');
   browse.onclick = () => Symbols.open(file.id);
-  container.append(browse);
+  container.append(browse, Impact.launch(file));
   const tags = el('div',undefined,'tags'); tags.append(el('span',file.language,'tag'));
   if (file.parser) tags.append(el('span',file.parser,'tag'));
   if(file.parser==='lexical') container.append(el('p','Approximate token scan. Imports and symbols may be incomplete. Syntax unchecked.','error-box'));
@@ -315,6 +316,7 @@ function renderDiagnostics() {
     list.append(el('p','No diagnostics reported.','muted'));
     return;
   }
+  summary.append(Impact.diagnostics());
   const notes = report.summary || {top_incoming:[], top_outgoing:[], isolated:[], cycle_groups:[], explanations:{top_incoming:'', top_outgoing:'', cycles:'', isolated:''}};
   summary.append(el('h3','Architecture summary','summary-title'));
   summary.append(summaryList('Most incoming dependencies', notes.top_incoming, 'No incoming internal dependencies.', item => {
