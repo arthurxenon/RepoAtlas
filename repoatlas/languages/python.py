@@ -132,10 +132,11 @@ def resolve_call(call: Call, ident, aliases, modules, symbol_sets) -> Target | N
     return None
 
 
-def parse(source: str, path: str) -> Syntax:
+def parse(source: str, path: str, *, keep_tree=False) -> Syntax:
     visitor = PythonVisitor()
-    visitor.visit(ast.parse(source, filename=path))
-    return Syntax(visitor.symbols, visitor.imports, visitor.calls)
+    tree = ast.parse(source, filename=path)
+    visitor.visit(tree)
+    return Syntax(visitor.symbols, visitor.imports, visitor.calls, tree=tree if keep_tree else None)
 
 
 class PythonResolver:

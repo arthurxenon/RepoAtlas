@@ -45,6 +45,7 @@ class Syntax:
     parser: str | None = None
     fallback: str | None = None
     issues: list[str] = field(default_factory=list)
+    tree: object | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass(slots=True)
@@ -69,6 +70,7 @@ class Dependency:
     source: str
     target: str
     ref: ImportRef
+    ambiguous: bool = False
 
 
 @dataclass(slots=True, frozen=True)

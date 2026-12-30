@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0a1 (unreleased)
+
+- Added [experimental symbol resolution](docs/symbols.md) for Python, JavaScript and TypeScript through `repoatlas.analyzer.analyze_symbols`.
+- Preserved the file report, CLI and HTTP workflows. The optional index records lexical scopes, declarations, references and possible targets.
+
 ## 0.1.5
 
 - Prevented simultaneous Windows listeners on one port. Startup prints the active version.
