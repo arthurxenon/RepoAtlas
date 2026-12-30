@@ -1,0 +1,227 @@
+"""Tree-sitter JS/TS lexical declarations and expression references."""
+from . import Scope
+from ..languages.trees import KINDS
+
+
+def pos(n):
+    return n.start_point.row + 1, n.start_point.column + 1
+
+
+def text(n):
+    return n.text.decode()
+
+
+def field(n, key):
+    return n.child_by_field_name(key)
+
+
+def token(n, key):
+    return any(c.type == key for c in n.children)
+
+
+def module_statement(s, n):
+    key = pos(n) if field(n, "source") else None
+    typed = token(n, "type")
+    if n.type == "export_statement":
+        decl = field(n, "declaration")
+        if decl:
+            walk(s, decl, "default" if token(n, "default") else True)
+        elif token(n, "*") and not typed:
+            s.unit.stars.append(key)
+        elif (value := field(n, "value")):
+            if value.type == "identifier" and token(n, "default"):
+                s.unit.exports["default"].append((None, text(value)))
+            if token(n, "default") and value.type in KINDS:
+                definition(s, value, KINDS[value.type], "default")
+            else:
+                walk(s, value)
+        for clause in n.named_children:
+            if clause.type == "export_clause" and not typed:
+                for spec in clause.named_children:
+                    if spec.type == "export_specifier" and not token(spec, "type"):
+                        name = field(spec, "name")
+                        public = field(spec, "alias") or name
+                        s.unit.exports[text(public)].append((key, text(name)))
+        return
+    for clause in n.named_children:
+        if clause.type != "import_clause":
+            continue
+        for item in clause.named_children:
+            specs = item.named_children if item.type == "named_imports" else [item]
+            for spec in specs:
+                if spec.type == "namespace_import":
+                    local, remote = spec.named_children[-1], None
+                elif spec.type == "identifier":
+                    local, remote = spec, "default"
+                elif spec.type == "import_specifier":
+                    local = field(spec, "alias") or field(spec, "name")
+                    remote = text(field(spec, "name"))
+                else:
+                    continue
+                uid = s.declare(text(local), "import", pos(local))
+                s.unit.links[uid] = key, remote, typed or token(spec, "type")
+
+
+def pattern(s, node, kind):
+    if node.type in ("identifier", "shorthand_property_identifier_pattern"):
+        s.declare(text(node), kind, pos(node))
+    elif node.type in ("required_parameter", "optional_parameter", "assignment_pattern",
+                       "pair_pattern", "object_assignment_pattern"):
+        target = field(node, "pattern") or field(node, "left") or field(node, "value")
+        if target:
+            pattern(s, target, kind)
+        default = field(node, "right") or field(node, "value")
+        if default and default != target:
+            walk(s, default)
+    elif node.type in ("array_pattern", "object_pattern", "rest_pattern"):
+        for child in node.named_children:
+            pattern(s, child, kind)
+
+
+def dotted(n):
+    if n.type in ("identifier", "this", "type_identifier"):
+        return text(n)
+    if n.type == "member_expression" and (base := dotted(field(n, "object"))):
+        return base + "." + text(field(n, "property"))
+
+
+def expression(s, n, kind):
+    name = dotted(n)
+    s.ref(name or "<dynamic>", pos(n), kind, not name)
+    if not name:
+        if n.type == "member_expression":
+            walk(s, field(n, "object"))
+        else:
+            walk(s, n)
+
+
+def definition(s, n, kind, exported, label=None):
+    name = label or field(n, "name")
+    internal = label is None and n.type in ("function_expression", "generator_function", "class")
+    if name and name.type == "computed_property_name":
+        name = None
+    spelling = text(name) if name else f"<anonymous@{pos(n)}>"
+    if kind == "method" and spelling == "constructor":
+        kind = "constructor"
+    container = kind in ("class", "interface", "type", "enum")
+    uid = s.declare(spelling, kind, pos(name or n), bind=bool(exported or (name and not internal)),
+                    exported=exported)
+    body = Scope(s.unit, kind if container else "function", s, uid)
+    if internal and name:
+        body.names[spelling].append(uid)
+    if label and (inner := field(n, "name")):
+        body.names[text(inner)].append(uid)
+    if kind in ("method", "constructor", "arrow") and s.kind == "class":
+        body.receiver = "this", s
+    if body.receiver or (kind != "arrow" and not container):
+        body.names["this"].append(uid)
+    params = field(n, "parameters")
+    if params:
+        for p in params.named_children:
+            pattern(body, p, "parameter")
+    if p := field(n, "parameter"):
+        pattern(body, p, "parameter")
+    for child in n.named_children:
+        if child.type in ("class_heritage", "extends_type_clause"):
+            for base in child.named_children:
+                if base.type == "extends_clause":
+                    base = field(base, "value")
+                if base and base.type not in ("implements_clause", "type_arguments"):
+                    expression(s, base, "extends_type" if kind == "interface" else "inherits")
+    if block := field(n, "body"):
+        walk(body, block)
+
+
+def walk(s, n, exported=False):
+    t = n.type
+    if t in ("import_statement", "export_statement"):
+        return module_statement(s, n)
+    if t in ("statement_block", "for_statement", "for_in_statement", "catch_clause", "switch_body"):
+        s = Scope(s.unit, "block", s)
+        if t == "catch_clause" and (param := field(n, "parameter")):
+            pattern(s, param, "parameter")
+            return walk(s, field(n, "body"))
+    if t == "for_in_statement":
+        left = field(n, "left")
+        if left:
+            target = s
+            if token(n, "var"):
+                while target.kind == "block":
+                    target = target.parent
+            if any(token(n, k) for k in ("var", "let", "const")):
+                pattern(target, left, "variable")
+            elif left.type == "identifier":
+                s.unit.writes.append((s, text(left)))
+        for key in ("right", "body"):
+            if child := field(n, key):
+                walk(s, child)
+        return
+    if t in ("lexical_declaration", "variable_declaration"):
+        for child in n.named_children:
+            if child.type == "variable_declarator":
+                walk(s, child, exported)
+        return
+    if t == "variable_declarator":
+        name, value = field(n, "name"), field(n, "value")
+        target = s
+        if n.parent.type == "variable_declaration":
+            while target.kind == "block":
+                target = target.parent
+        if name.type == "identifier":
+            if value and value.type in ("arrow_function", "function_expression", "generator_function", "class"):
+                return definition(target, value, KINDS[value.type], exported, name)
+            target.declare(text(name), "variable", pos(name), exported=exported)
+        else:
+            pattern(target, name, "variable")
+        if value:
+            walk(s, value)
+        return
+    if t in ("public_field_definition", "field_definition"):
+        name = field(n, "name") or field(n, "property")
+        value = field(n, "value")
+        if name and name.type != "computed_property_name":
+            if value and value.type == "arrow_function":
+                return definition(s, value, "arrow", False, name)
+            s.declare(text(name), "variable", pos(name))
+        if value:
+            walk(s, value)
+        return
+    if t in KINDS:
+        return definition(s, n, KINDS[t], exported)
+    if t in ("call_expression", "new_expression"):
+        fn = field(n, "function") or field(n, "constructor")
+        if fn:
+            expression(s, fn, "call" if t == "call_expression" else "new")
+        if args := field(n, "arguments"):
+            walk(s, args)
+        return
+    if t in ("assignment_expression", "augmented_assignment_expression", "update_expression"):
+        left = field(n, "left") or field(n, "argument")
+        if left and left.type == "identifier":
+            s.unit.writes.append((s, text(left)))
+            s.ref(text(left), pos(left), "write")
+        elif left and left.type in ("array_pattern", "object_pattern"):
+            stack = [left]
+            while stack:
+                item = stack.pop()
+                if item.type in ("identifier", "shorthand_property_identifier_pattern"):
+                    s.unit.writes.append((s, text(item)))
+                else:
+                    stack.extend(item.named_children)
+        if right := field(n, "right"):
+            walk(s, right)
+        return
+    if t == "member_expression":
+        return expression(s, n, "read")
+    if t in ("identifier", "shorthand_property_identifier"):
+        s.ref(text(n), pos(n))
+        return
+    for child in n.named_children:
+        walk(s, child)
+
+
+def collect(unit, root):
+    if (unit.path.endswith((".js", ".jsx", ".ts", ".tsx"))
+            and not any(c.type in ("import_statement", "export_statement") for c in root.named_children)):
+        unit.root.kind = "global"
+    walk(unit.root, root)

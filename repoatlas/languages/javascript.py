@@ -113,10 +113,10 @@ def lexical(source: str, path: str) -> Syntax:
     return Syntax(symbols, imports)
 
 
-def parse(source, path):
+def parse(source, path, *, keep_tree=False):
     from .trees import parse_tree
     try:
-        return parse_tree(source, path)
+        return parse_tree(source, path, keep_tree=keep_tree)
     except (ImportError, OSError, AttributeError, ValueError, TypeError, RuntimeError) as exc:
         result = lexical(source, path)
         result.parser = "lexical"

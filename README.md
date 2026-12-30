@@ -13,6 +13,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#explore-your-architecture">Features</a> ·
   <a href="docs/user-guide.md">User guide</a> ·
+  <a href="docs/symbols.md">Experimental symbol resolution</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
   <a href="https://github.com/arthurxenon/RepoAtlas/releases">Downloads</a>
 </p>

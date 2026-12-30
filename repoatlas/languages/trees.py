@@ -80,12 +80,12 @@ def reference(node, in_type):
                      end_column=node.end_point.column + 1, mixed=mixed)
 
 
-def parse_tree(source, path):
+def parse_tree(source, path, *, keep_tree=False):
     from tree_sitter import Parser
     ext = path.lower().rsplit(".", 1)[-1]
     dialect = "tsx" if ext == "tsx" else "ts" if ext in ("ts", "cts", "mts") else "js"
     tree = Parser(language(dialect)).parse(source.encode())
-    syntax = Syntax(parser="tree-sitter")
+    syntax = Syntax(parser="tree-sitter", tree=tree if keep_tree else None)
     stack = [(tree.root_node, "", False)]
     while stack:
         node, scope, in_type = stack.pop()

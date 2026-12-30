@@ -74,7 +74,7 @@ class ServerTests(unittest.TestCase):
         status, body = self.server.request('GET','/')
         self.assertEqual(status,200)
         self.assertIn(b'RepoAtlas',body)
-        self.assertIn(b'<span class="version">0.1.5</span>', body)
+        self.assertIn(b'<span class="version">0.2.0a1</span>', body)
         self.assertIn(b'Hide tests', body)
         self.assertIn(b'Directories', body)
         for asset in ('/style.css','/app.js','/views.js','/explorer.js'):
@@ -90,7 +90,7 @@ class ServerTests(unittest.TestCase):
         report = json.loads(body)
         self.assertEqual(report['stats']['dependencies'],1)
         self.assertEqual(report['schema_version'],1)
-        self.assertEqual(report['version'], '0.1.5')
+        self.assertEqual(report['version'], '0.2.0a1')
         self.assertIn('summary', report)
         self.assertIn('top_incoming', report['summary'])
 

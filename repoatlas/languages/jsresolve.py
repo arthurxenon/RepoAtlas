@@ -98,7 +98,7 @@ class JSResolver:
                     roots.append(pp.join(prefix, spec))
             matches = list(dict.fromkeys(p for root in roots for p in self.lookup(root)))
             if matches:
-                result.dependencies.append(Dependency(file.path, matches[0], ref))
+                result.dependencies.append(Dependency(file.path, matches[0], ref, len(matches) > 1))
             else:
                 result.missing.append(Missing(ref, spec, not local))
             if len(matches) > 1 or (local and not matches):
