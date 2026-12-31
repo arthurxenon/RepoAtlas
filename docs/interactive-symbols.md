@@ -4,8 +4,12 @@
 
 1. Select a file in the list or graph, then **Explore symbols**. The toolbar's
    **Symbol Graph** opens the current selection or the whole index if no file is selected.
+   The first list prefers recommended functions, classes and methods from that file,
+   ranked by resolved links. If the file has none, the list stays empty and asks
+   you to uncheck **Recommended symbols**. Uncheck that box or choose a kind to
+   browse imports, parameters, variables and other declarations.
 2. Search for a spelling or qualified name. The list follows scope order, with
-   indentation for nested declarations. File and line distinguish repeated names.
+   indentation for nested declarations, unless recommendations are active. File and line distinguish repeated names.
    Combine directory, exact file, language and kind filters. **Clear filters**
    searches the repository. The breadcrumb follows the graph selection. Click its
    repository, directory or file to scope the browser without moving the graph.
@@ -49,11 +53,15 @@ Origin checks as the file scan. The server accepts bodies up to 65536 bytes.
 
 - /api/scan accepts {"path":"."}. The file report includes an opaque scan ID
   under "scan". The UI excludes this field from exported file reports.
+- /api/calls accepts {"scan":"…"} and returns call-index totals: resolved,
+  candidate, unresolved, calls, skipped, truncated and ready. Candidate sites
+  are not included in resolved.
 - /api/symbols accepts {"scan":"…","q":"Scene.create","directory":"src",
-  "language":"TypeScript","kind":"method","offset":0}. Other than scan,
+  "language":"TypeScript","kind":"method","offset":0,"recommend":true}. Other than scan,
   all fields are optional. Use file for an exact repository-relative POSIX
-  path. Search is a case-insensitive substring match. Returns items in tree
-  order with parent, level and language, total, types, skipped and truncated.
+  path. Search is a case-insensitive substring match. When recommend is true
+  and kind is empty, functions, classes and methods are preferred and ranked
+  by resolved links. Returns items with parent, level and language, total, types, skipped, truncated, recommended and call_stats.
 - /api/neighborhood accepts {"scan":"…","id":"…","direction":"both","depth":1,
   "kinds":["call","new"],"candidates":false,"expand":[],"nodes":15,"edges":32,
   "section":"all","offset":0}. Use an ID from items. Directions are in, out

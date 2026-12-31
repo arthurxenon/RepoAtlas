@@ -145,8 +145,19 @@ const Impact = typeof document==='undefined'?null:(() => {
       ' test files · '+r.testSymbols.length+' test symbols · '+r.examined+' edges examined'));
     if(r.limits.length||r.truncated||r.skipped) output.append(el('p',
       'Partial coverage · '+r.limits.join(', ')+' · '+r.skipped+' files skipped'+(r.truncated?' · scan truncated':''),'error-box'));
-    output.append(el('p',(r.items.length?'Potential exposure only.':'No path found within this search.')+
-      ' Static analysis can miss real dependencies.','metric-note'));
+    let coverage = r.items.length ? 'Potential exposure only.' : 'No resolved path found within this search.';
+    if (!r.items.length && r.candidates_available) {
+      coverage = 'No resolved path found. Candidate links exist, but they are uncertain and are not shown as reliable paths.';
+    } else if (!r.items.length && r.graph !== 'file') {
+      coverage = 'No resolved or candidate path found within this search. Missing edges do not prove independence.';
+    }
+    output.append(el('p', coverage + ' Static analysis can miss real dependencies. Direct results are one hop; longer chains are transitive.','metric-note'));
+    if (!r.items.length && r.candidates_available && !query.candidates) {
+      output.append(button('Include candidates and run again', () => {
+        field('candidates').checked = true;
+        form.requestSubmit();
+      }, 'detail-link'));
+    }
     const bar=el('div',undefined,'analysis-bar'), list=el('div');
     output.append(bar,list);
     const filters=['language','directory','category'].map(k=>{

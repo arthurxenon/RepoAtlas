@@ -109,7 +109,7 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
                 route = urlsplit(self.path).path
             except ValueError:
                 return self._json(400, {"error": "Invalid request target"})
-            if route not in ("/api/scan", "/api/symbols", "/api/neighborhood", "/api/source", "/api/impact", "/api/path", "/api/architecture"):
+            if route not in ("/api/scan", "/api/symbols", "/api/neighborhood", "/api/source", "/api/impact", "/api/path", "/api/architecture", "/api/calls"):
                 return self._json(404, {"error": "Not found"})
             try:
                 size = int(self.headers.get("Content-Length", "0"))

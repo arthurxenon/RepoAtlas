@@ -46,6 +46,7 @@
       <div class="stats" id="stats">
         <div><span>Files</span><strong id="metric-files">—</strong></div><div><span>Physical lines</span><strong id="metric-lines">—</strong></div><div><span>Dependencies</span><strong id="metric-edges">—</strong></div><div><span>Cycle groups</span><strong id="metric-cycles">—</strong></div>
       </div>
+      <p id="call-stats" class="metric-note">Call index not built. Open Symbol Graph or wait for the index to load.</p>
       <section class="graph-panel">
         <div class="graph-header">
           <nav class="graph-controls" id="modes" aria-label="Visualization">
@@ -92,6 +93,7 @@
           <select id="sym-file" aria-label="Symbol file"></select>
           <select id="sym-language" aria-label="Symbol language"></select>
           <select id="sym-kind" aria-label="Symbol kind"></select>
+          <label><input type="checkbox" id="sym-recommend" checked> Recommended symbols</label>
         </div>
         <div id="sym-pages" class="sym-bar"></div>
         <div id="sym-list" class="file-list"></div>

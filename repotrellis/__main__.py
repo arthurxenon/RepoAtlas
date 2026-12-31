@@ -39,7 +39,11 @@ def main(argv=None):
                     print(item["message"], file=sys.stderr)
             if args.command == "calls":
                 from .calls import SymbolGraph
-                report = SymbolGraph.from_report(report).to_dict()
+                graph = SymbolGraph.from_report(report)
+                stats = graph.call_stats()
+                print("Call index · {resolved} resolved · {candidate} candidate · {unresolved} unresolved".format(**stats),
+                      file=sys.stderr)
+                report = graph.to_dict()
             elif args.command == "symbols":
                 if report["truncated"]:
                     print("Symbol index truncated", file=sys.stderr)

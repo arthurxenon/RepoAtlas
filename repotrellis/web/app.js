@@ -5,6 +5,7 @@ const colors = {Python:'#81b7f4', JavaScript:'#e4bf72', TypeScript:'#b2a3ef'};
 const fmt = value => Number(value).toLocaleString('en-US');
 const MAX_GRAPH = 180;
 let config, report, files = new Map(), selection = null, mode = 'all', visible = [], graphEdges = [];
+let scanId = null, callStats = null;
 let points = new Map(), view = {x:0,y:0,k:1}, drag = null, hovered = null;
 let width = 0, height = 0, layoutMode = 'free', showLabels = true, groupBoxes = [];
 const canvas = $('graph'), ctx = canvas.getContext('2d');
@@ -106,6 +107,48 @@ async function start() {
   } catch (error) { status(error.message, true); }
 }
 
+function parserSummary() {
+  return [...new Set((report?.nodes || []).map(n => n.parser).filter(Boolean))].join(' / ');
+}
+
+function renderCallStats() {
+  const parsers = parserSummary();
+  const symbols = report ? `${fmt(report.stats.symbols)} symbols` : '';
+  if (!report) {
+    $('summary').textContent = 'Static analysis · Local only';
+    $('call-stats').textContent = 'Call index not built. Open Symbol Graph or wait for the index to load.';
+    return;
+  }
+  if (!callStats) {
+    $('summary').textContent = `${parsers} · ${symbols} · Call index not built · Local only`;
+    $('call-stats').textContent = 'Call index not built. Counts appear after the symbol index is ready. Schema scan totals still use legacy Python call heuristics.';
+    return;
+  }
+  const text = `${fmt(callStats.resolved)} resolved · ${fmt(callStats.candidate)} candidate · ${fmt(callStats.unresolved)} unresolved`;
+  $('summary').textContent = `${parsers} · ${symbols} · ${text} · Local only`;
+  $('call-stats').textContent = `Call index: ${text}. Candidates are not counted as resolved.` +
+    (callStats.skipped ? ` ${fmt(callStats.skipped)} files skipped.` : '') +
+    (callStats.truncated ? ' Scan truncated.' : '');
+}
+
+async function loadCallStats() {
+  if (!config || !scanId) return;
+  const token = scanId;
+  try {
+    const response = await fetch('/api/calls', {method:'POST', headers:{'Content-Type':'application/json','X-RepoTrellis-Token':config.token}, body:JSON.stringify({scan: token})});
+    const data = await response.json();
+    if (token !== scanId) return;
+    if (!response.ok) throw new Error(data.error || 'Call index unavailable');
+    callStats = data;
+    renderCallStats();
+  } catch (error) {
+    if (token !== scanId) return;
+    callStats = null;
+    $('summary').textContent = `${parserSummary()} · ${fmt(report.stats.symbols)} symbols · Call index unavailable · Local only`;
+    $('call-stats').textContent = error.message;
+  }
+}
+
 function fillSelect(select, values, allLabel, allValue) {
   select.replaceChildren(el('option', allLabel));
   select.firstChild.value = allValue;
@@ -140,8 +183,10 @@ async function scan() {
     const response = await fetch('/api/scan', {method:'POST', headers:{'Content-Type':'application/json','X-RepoTrellis-Token':config.token}, body:JSON.stringify({path})});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Analysis failed');
-    const {scan: scanId, ...fileReport} = data;
+    const {scan: nextScan, ...fileReport} = data;
+    scanId = nextScan;
     report = fileReport;
+    callStats = null;
     Impact.reset(scanId);
     Symbols.reset(scanId);
     files = new Map(report.nodes.map(node => [node.id, node]));
@@ -160,10 +205,11 @@ async function scan() {
     $('metric-edges').textContent = fmt(report.stats.dependencies);
     $('metric-cycles').textContent = fmt(report.stats.cycles);
     $('diagnostic-count').textContent = report.diagnostics.length;
-    $('summary').textContent = `${[...new Set(data.nodes.map(n=>n.parser).filter(Boolean))].join(' / ')} · ${fmt(report.stats.symbols)} symbols · ${fmt(report.stats.resolved_calls)} resolved calls · Local only`;
+    renderCallStats();
     $('export-button').disabled = false;
     renderList(); renderInspector(); rebuildGraph(); renderDiagnostics();
     status(`${report.diagnostics.some(d=>d.message.startsWith('Tree-sitter unavailable'))?'Lexical fallback · see Diagnostics · ':''}${report.truncated ? 'Partial analysis' : 'Analysis complete'} · ${fmt(report.stats.files)} files · ${report.root}`, report.truncated);
+    loadCallStats();
   } catch (error) { status(error.message, true); }
   finally { clearInterval(timer); $('symbol-open').disabled = !report; $('scan-button').disabled = false; $('scan-button').textContent = 'Analyze'; }
 }

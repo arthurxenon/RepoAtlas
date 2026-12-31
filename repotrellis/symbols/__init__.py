@@ -70,6 +70,7 @@ class Unit:
         self.stars = []
         self.modules = set()
         self.package_paths = {}
+        self.cjs = set()
         self.root = Scope(self)
 
     def link(self, result, sources):
@@ -173,7 +174,10 @@ class Index:
                 prefix = unit.package_paths.get(uid, [])
                 if rest[:len(prefix)] != prefix:
                     continue
-                parts = ([remote] if remote else []) + rest[len(prefix):]
+                if uid in unit.cjs and not rest:
+                    parts = ["default"]
+                else:
+                    parts = ([remote] if remote else []) + rest[len(prefix):]
                 found, uncertain = self.exported(other, parts, seen)
                 ids.update(found)
                 weak |= uncertain

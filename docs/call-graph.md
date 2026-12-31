@@ -83,6 +83,9 @@ termination remain unknown. Candidate alternatives can even be mutually exclusiv
   calls includes construction and missing calls, ambiguous counts candidate calls
   (including uncertain singletons), unresolved counts all missing references and
   unresolved_calls counts the call/new subset.
+- `call_stats` counts call and construction sites by status: `resolved`,
+  `candidate`, `unresolved` and `calls`. Candidate sites are not included in
+  `resolved`. `skipped` and `truncated` repeat coverage limits.
 
 ## Relationship direction and limits
 

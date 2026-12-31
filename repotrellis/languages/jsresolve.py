@@ -27,16 +27,38 @@ def config_options(path):
     return base, paths
 
 
-def candidates(base):
+def normalize_root(root):
+    key = pp.normpath(root).replace("\\", "/")
+    if key in (".", ""):
+        return ""
+    if key.startswith("./"):
+        key = key[2:]
+    return key
+
+
+def file_candidates(base):
+    if not base:
+        return
     stem, ext = pp.splitext(base)
     if ext in SUFFIXES:
         yield base
         for suffix in SUBSTITUTE.get(ext, ()):
             yield stem + suffix
         return
-    for prefix in (base, pp.join(base, "index")):
-        for suffix in SUFFIXES:
-            yield prefix + suffix
+    for suffix in SUFFIXES:
+        yield base + suffix
+
+
+def index_candidates(base):
+    prefix = pp.join(base, "index") if base else "index"
+    for suffix in SUFFIXES:
+        yield prefix + suffix
+
+
+def candidates(base):
+    key = normalize_root(base)
+    yield from file_candidates(key)
+    yield from index_candidates(key)
 
 
 class JSResolver:
@@ -45,6 +67,7 @@ class JSResolver:
         self.diagnostics = diagnostics
         self.configs = {}
         self.matches = {}
+        self.packages = {}
         self.root = None
 
     def configure_root(self, root):
@@ -70,11 +93,49 @@ class JSResolver:
         self.configs[directory] = self.configs[current]
         return self.configs[current]
 
-    def lookup(self, root):
-        key = pp.normpath(root)
+    def lookup(self, root, seen=None):
+        key = normalize_root(root)
         if key not in self.matches:
-            self.matches[key] = tuple(p for p in candidates(key) if p in self.files)
+            found = tuple(p for p in file_candidates(key) if p in self.files)
+            if not found:
+                found = self.package_main(key, seen)
+            if not found:
+                found = tuple(p for p in index_candidates(key) if p in self.files)
+            self.matches[key] = found
         return self.matches[key]
+
+    def package_main(self, key, seen=None):
+        if self.root is None:
+            return ()
+        token = key or "."
+        if token in self.packages:
+            return self.packages[token]
+        seen = set() if seen is None else seen
+        if token in seen or len(seen) >= 4:
+            self.packages[token] = ()
+            return ()
+        seen.add(token)
+        folder = self.root / key if key else self.root
+        path = folder / "package.json"
+        if not path.is_file() or _linked(path) or _linked(folder):
+            self.packages[token] = ()
+            return ()
+        try:
+            raw = read_source(path).decode("utf-8-sig")
+            main = json.loads(raw).get("main")
+        except (ValueError, OSError, AttributeError, RecursionError, json.JSONDecodeError):
+            self.packages[token] = ()
+            return ()
+        if not isinstance(main, str) or not main.strip() or main.startswith(("/", "\\")) or ":" in main.split("/")[0]:
+            self.packages[token] = ()
+            return ()
+        target = normalize_root(pp.join(key, main) if key else main)
+        if target.startswith(".."):
+            self.packages[token] = ()
+            return ()
+        found = self.lookup(target, seen)
+        self.packages[token] = found
+        return found
 
     def resolve(self, file):
         result = Resolution()

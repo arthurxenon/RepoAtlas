@@ -146,12 +146,23 @@ class Architecture:
         else:
             symbols = list(dict.fromkeys(r["id"] for r in items))
         declarations = [self.describe(uid) for uid in symbols]
+        candidates_available = False
+        if not file and not candidates and not items:
+            probe_reasons = set()
+            probe_work = [budget]
+            for record in self.views[graph].walk(start, depth, reverse, stop=end,
+                                                 budget=probe_work, reasons=probe_reasons):
+                uid = record[0]
+                if (end is None and uid != start) or (end is not None and uid == end):
+                    candidates_available = True
+                    break
         return dict(graph=graph, direction=direction, candidates=candidates,
                     include_types=include_types if file else None, items=items, nodes=nodes, edges=edges, files=affected, symbols=declarations,
                     testFiles=[p for p in affected if self.files[p]["is_test"]],
                     testSymbols=[n["id"] for n in declarations if n["is_test"]],
                     limits=sorted(reasons), examined=budget-work[0],
-                    truncated=self.graph.coverage["truncated"], skipped=len(self.graph.coverage["skipped"]))
+                    truncated=self.graph.coverage["truncated"], skipped=len(self.graph.coverage["skipped"]),
+                    candidates_available=candidates_available)
 
     def diagnostics(self):
         """Rank unique direct neighbors and sample bounded upstream reach."""

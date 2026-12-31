@@ -13,7 +13,11 @@ Mixed edges survive exclusion and retain all recorded lines for the pair.
 Full import SCCs and potential runtime SCCs are unchanged. Other explorer
 exclusions do not constrain traversal. Responses echo graph, direction,
 candidates and include_types (null for symbols). File edge dependency
-is `potential-runtime`, `mixed` or `type-only`.
+is `potential-runtime`, `mixed` or `type-only`. If a resolved symbol search
+returns no chains, `candidates_available` reports whether candidate links
+exist. The UI then offers to include candidates; it does not enable them
+automatically or present them as reliable paths. Direct results are one hop;
+longer chains are transitive.
 
 For symbol impact with Candidates, status describes the shortest chain.
 A second linear BFS over resolved edges uses the remaining shared budget

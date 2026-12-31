@@ -118,11 +118,16 @@ in the source index are eligible. Local and matched alias misses are unresolved.
 Other bare misses remain external estimates, including unknown baseUrl names.
 
 An explicit JS extension tries the named file before TS substitutions.
-Extensionless specifiers try .ts, .tsx, .d.ts, .js, .jsx, .mts, .cts, .mjs,
-.cjs and then index variants. Multiple matches generate a diagnostic and the
-first wins. Relative paths use POSIX spelling. No extends, references, include
-or exclude evaluation, exports, package lookup, URL loading, file generation,
-case folding or full NodeNext semantics. No JS binding or type checker runs.
+Extensionless specifiers try .ts, .tsx, .d.ts, .js, .jsx, .mts, .cts, .mjs
+and .cjs. Directory specifiers, including `.`, `..` and `../`, then try
+`package.json` `main` when that file is readable JSON with a relative `main`
+that stays inside the scan, and finally index variants. Lookup keys are
+normalized so a parent directory of the scan root resolves to index files
+instead of the invalid spelling `..js`. Multiple matches generate a diagnostic
+and the first wins. Relative paths use POSIX spelling. No extends, references,
+include or exclude evaluation, package `exports` maps, URL loading, file
+generation, case folding or full NodeNext semantics. No JS binding or type
+checker runs.
 A shadowed require can be misidentified. Computed paths and interpolation
 are skipped. Escape sequences in module names are not decoded. A potential
 runtime reference may be removed by a compiler. Syntax recovery can produce

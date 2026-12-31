@@ -9,6 +9,10 @@ from .calls import CALLS, HERITAGE, SymbolGraph
 
 KINDS = CALLS + HERITAGE + ("member_of", "read", "write")
 PAGE = 40
+RECOMMENDED = frozenset({
+    "function", "method", "class", "constructor", "arrow", "lambda",
+    "async function", "async method", "async arrow",
+})
 
 
 def number(data, key, default, low, high):
@@ -60,6 +64,10 @@ class Snapshot:
         self.types = sorted({n["kind"] for n in self.rows})
 
     def query(self, route, data):
+        if route == "/api/calls":
+            if {k for k in data if k != "scan"}:
+                raise ValueError("Unexpected options")
+            return dict(self.graph.call_stats(), ready=True)
         if route in ("/api/path", "/api/impact", "/api/architecture"):
             options = {k: v for k, v in data.items() if k != "scan"}
             if route == "/api/architecture":
@@ -82,6 +90,9 @@ class Snapshot:
         if route == "/api/symbols":
             query, directory, path, language, kind = strings(
                 [data.get(k, "") for k in ("q", "directory", "file", "language", "kind")])
+            recommend = data.get("recommend", False)
+            if type(recommend) is not bool:
+                raise ValueError("Invalid recommend")
             query = query.casefold()
             rows = [n for n in self.rows
                     if not any(n[k] for k in excluded)
@@ -90,9 +101,21 @@ class Snapshot:
                     and (not language or language == n["language"])
                     and (not kind or kind == n["kind"])
                     and query in n.get("qualified", n["name"]).casefold()]
+            recommended = False
+            if recommend and not kind:
+                rows = [n for n in rows if n["kind"] in RECOMMENDED and not n.get("synthetic")]
+                recommended = True
+                rows = sorted(rows, key=lambda n: (
+                    -(self.metrics[n["id"]]["fan_in"] + self.metrics[n["id"]]["fan_out"]),
+                    -self.metrics[n["id"]]["calls"],
+                    n.get("qualified", n["name"]),
+                    n["id"]))
+                rows = [dict(n, resolved_links=self.metrics[n["id"]]["fan_in"] + self.metrics[n["id"]]["fan_out"])
+                        for n in rows]
             coverage = self.graph.coverage
             return dict(items=rows[offset:offset+PAGE], total=len(rows), types=self.types,
-                        skipped=len(coverage["skipped"]), truncated=coverage["truncated"])
+                        skipped=len(coverage["skipped"]), truncated=coverage["truncated"],
+                        recommended=recommended, call_stats=self.graph.call_stats())
         if route == "/api/source":
             return self.source(data)
         return self.neighborhood(data, offset)

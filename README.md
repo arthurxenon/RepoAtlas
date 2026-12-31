@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="#installation">Installation</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#explore-your-architecture">Features</a> ·
   <a href="docs/user-guide.md">User guide</a> ·
@@ -24,6 +25,44 @@
 
 **Formerly RepoAtlas.** RepoTrellis is the new name of this project. Earlier releases remain available under their original name; the unrelated PyPI package `repoatlas` is not this project.
 
+## Installation
+
+Requires **Python 3.10+**. The distribution, CLI and Python import are all named `repotrellis`. This development version is **not published to PyPI**. Do not install the unrelated PyPI package named `repoatlas`.
+
+Install from a local checkout:
+
+```sh
+git clone https://github.com/arthurxenon/RepoTrellis.git
+cd RepoTrellis
+python -m venv .venv
+```
+
+Linux / macOS:
+
+```sh
+. .venv/bin/activate
+python -m pip install .
+repotrellis doctor
+repotrellis serve .
+```
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\python -m pip install .
+.\.venv\Scripts\repotrellis doctor
+.\.venv\Scripts\repotrellis serve .
+```
+
+To install a locally built wheel from `dist/`:
+
+```sh
+python -m pip install --upgrade dist/repotrellis-0.2.1.dev0-py3-none-any.whl
+repotrellis --version
+```
+
+The source distribution is `dist/repotrellis-0.2.1.dev0.tar.gz`. After installation, the browser opens `http://127.0.0.1:8765`. Use Ctrl+C to stop the server.
+
 RepoTrellis is a local repository architecture explorer that turns source files into navigable dependency graphs. Start with a high-level map of the repository, drill down into individual files, and inspect imports, symbols, coupling and circular dependencies without running the code being analyzed.
 
 It is built for understanding unfamiliar repositories, reviewing AI-generated code and exploring the structure of growing projects. No accounts, API keys, cloud processing or telemetry are required to use the application.
@@ -35,57 +74,9 @@ It is built for understanding unfamiliar repositories, reviewing AI-generated co
 
 ## Quick start
 
-Requires **Python 3.10+**. Install in a virtual environment so the CLI and native language grammars use the same interpreter. Git is optional for analysis.
+Git is optional for analysis. Install in a virtual environment so the CLI and native language grammars use the same interpreter. To migrate from a GitHub-installed RepoAtlas release, uninstall `repoatlas-local` first or create a fresh environment.
 
-### Install from source
-
-```sh
-git clone https://github.com/arthurxenon/RepoTrellis.git
-cd RepoTrellis
-python -m venv .venv
-```
-
-<details>
-<summary>Windows PowerShell</summary>
-
-```powershell
-.\.venv\Scripts\python -m pip install .
-.\.venv\Scripts\repotrellis doctor
-.\.venv\Scripts\repotrellis serve .
-```
-
-</details>
-
-<details>
-<summary>Linux / macOS</summary>
-
-```sh
-. .venv/bin/activate
-python -m pip install .
-repotrellis doctor
-repotrellis serve .
-```
-
-</details>
-
-The distribution, CLI and Python import all use `repotrellis`. The renamed package is not yet published to PyPI. To migrate from a GitHub-installed RepoAtlas release in an existing environment, uninstall the old `repoatlas-local` distribution first, or create a fresh virtual environment. Do not install the unrelated `repoatlas` package from PyPI. `pip` installs the native parser dependencies; the application itself performs no runtime package installation.
-
-### Install a locally built development wheel
-
-The renamed version is in development and is not yet published to PyPI. For a locally built wheel in `dist/`, run
-
-```sh
-python -m pip install --upgrade dist/repotrellis-0.2.1.dev0-py3-none-any.whl
-repotrellis --version
-repotrellis doctor
-repotrellis serve /path/to/your/project
-```
-
-To install the source distribution instead, use `python -m pip install --upgrade dist/repotrellis-0.2.1.dev0.tar.gz`.
-
-On Windows, pass a quoted directory path, for example `repotrellis serve ".\example"`.
-
-The browser opens the explorer at `http://127.0.0.1:8765`. Use Ctrl+C to stop the server. If the port is occupied, use `--port 0` to pick a free port.
+On Windows, pass a quoted directory path, for example `repotrellis serve ".\example"`. If the port is occupied, use `--port 0` to pick a free port.
 
 ### Explore a repository
 
@@ -192,8 +183,9 @@ print(report["cycles"])
 | Approximate function complexity | Yes | Not yet |
 | Legacy file-report call heuristics (`scan` / `analyze()`) | Best-effort | Not available |
 | Experimental symbol-level call resolution and graph | Best-effort (AST) | Best-effort (Tree-sitter required) |
+| CommonJS `require`, `module.exports` and `exports.name` | Not applicable | File edges and supported symbol bindings |
 
-The experimental [symbol index](docs/symbols.md) and [call graph](docs/call-graph.md), available through the Symbol Graph UI and the `symbols` and `calls` commands, support common lexical and cross-file calls in all three languages. The ordinary file report stays at schema version 1 and its call count uses the legacy heuristics. JS/TS files parsed with the lexical fallback are skipped by the symbol index. No compiler type inference or runtime dispatch is simulated; unresolved and candidate calls are reported separately.
+The experimental [symbol index](docs/symbols.md) and [call graph](docs/call-graph.md), available through the Symbol Graph UI and the `symbols` and `calls` commands, support common lexical and cross-file calls in all three languages. After the symbol index is built, the UI, `/api/calls` and `repotrellis calls` report resolved, candidate and unresolved call sites from that index. Candidate sites are not counted as resolved. The ordinary file report stays at schema version 1 and its `stats.resolved_calls` field still uses the legacy Python heuristics. JS/TS files parsed with the lexical fallback are skipped by the symbol index. No compiler type inference or runtime dispatch is simulated.
 
 ## Local-first by design
 
@@ -207,6 +199,7 @@ RepoTrellis reads source text rather than executing programs or importing their 
 | [Architecture](docs/architecture.md) | Internal modules, intermediate representation, analysis pipeline and extension guide |
 | [Validation](docs/validation.md) | Test coverage, benchmark methodology, observed performance and verification limits |
 | [Changelog](CHANGELOG.md) | Changes by release |
+| [Contributing](CONTRIBUTING.md) | Development setup, tests and pull request notes |
 
 Contributions and reproducible bug reports are welcome. To run the independent Python and JavaScript test suites after installing from source:
 

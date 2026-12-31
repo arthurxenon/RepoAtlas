@@ -199,13 +199,24 @@ class SymbolGraph:
                 row["unresolved_calls"] += missing
         return result
 
+    def call_stats(self):
+        counts = dict(resolved=0, candidate=0, unresolved=0, calls=0)
+        for site in self.sites:
+            if site["kind"] in CALLS:
+                counts["calls"] += 1
+                counts[site["status"]] += 1
+        counts["skipped"] = len(self.coverage["skipped"])
+        counts["truncated"] = self.coverage["truncated"]
+        return counts
+
     def to_dict(self):
         unresolved = [i for i, s in enumerate(self.sites)
                       if s["kind"] in CALLS and s["status"] == "unresolved"]
         return dict(version=1, coverage=self.coverage, nodes=list(self.nodes.values()),
                     edges=self.edges, sites=self.sites, unresolved_calls=unresolved,
                     metrics=self.metrics(), resolved=self.project().recursion(),
-                    expanded=self.project(expanded=True).recursion())
+                    expanded=self.project(expanded=True).recursion(),
+                    call_stats=self.call_stats())
 
 
 def analyze_calls(root, max_files=3000):

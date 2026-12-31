@@ -175,6 +175,8 @@ def walk(s, n, exported=False):
         if n.parent.type == "variable_declaration":
             while target.kind == "block":
                 target = target.parent
+        if value and bind_require_declaration(target, name, value):
+            return
         if name.type == "identifier":
             if value and value.type in ("arrow_function", "function_expression", "generator_function", "class"):
                 return definition(target, value, KINDS[value.type], exported, name)
@@ -216,8 +218,11 @@ def walk(s, n, exported=False):
                     s.unit.writes.append((s, text(item)))
                 else:
                     stack.extend(item.named_children)
-        if right := field(n, "right"):
+        right = field(n, "right")
+        if right:
             walk(s, right)
+        if t == "assignment_expression":
+            assign_export(s.unit, left, right, s)
         return
     if t == "member_expression":
         return expression(s, n, "read")
@@ -226,6 +231,108 @@ def walk(s, n, exported=False):
         return
     for child in n.named_children:
         walk(s, child)
+
+
+def shadowed(scope, name):
+    found = scope.lookup(name)
+    return bool(found and found.names.get(name))
+
+
+def require_call(scope, node):
+    if node is None or node.type != "call_expression":
+        return None
+    fn, args = field(node, "function"), field(node, "arguments")
+    if not fn or fn.type != "identifier" or text(fn) != "require" or not args:
+        return None
+    if shadowed(scope, "require"):
+        return None
+    source = next((c for c in args.named_children if c.type != "comment"), None)
+    if not source or source.type != "string" or source.has_error:
+        return None
+    return node
+
+
+def record_require(scope, name_node, remote, call, namespace=False):
+    uid = scope.declare(text(name_node), "import", pos(name_node))
+    scope.unit.links[uid] = pos(call), remote, False
+    if namespace:
+        scope.unit.cjs.add(uid)
+    return uid
+
+
+def object_exports(unit, obj):
+    if obj is None or obj.type != "object":
+        return False
+    found = False
+    for child in obj.named_children:
+        if child.type == "shorthand_property_identifier":
+            unit.exports[text(child)].append((None, text(child)))
+            found = True
+        elif child.type == "pair":
+            key = field(child, "key")
+            value = field(child, "value")
+            if key and key.type in ("property_identifier", "identifier") and value and value.type == "identifier":
+                unit.exports[text(key)].append((None, text(value)))
+                found = True
+    return found
+
+
+def assign_export(unit, left, right, scope):
+    if unit.python or scope is not unit.root or left is None or right is None:
+        return
+    if shadowed(unit.root, "module") or shadowed(unit.root, "exports"):
+        return
+    spelling = dotted(left)
+    if spelling in ("module.exports", "exports") and right.type == "identifier":
+        unit.exports["default"].append((None, text(right)))
+        return
+    if spelling in ("module.exports", "exports") and require_call(scope, right):
+        key = pos(right)
+        unit.stars.append(key)
+        unit.exports["default"].append((key, "default"))
+        return
+    if spelling in ("module.exports", "exports") and right.type == "object":
+        object_exports(unit, right)
+        return
+    if spelling and spelling.startswith("module.exports.") and spelling.count(".") == 2:
+        public = spelling.split(".", 2)[2]
+    elif spelling and spelling.startswith("exports.") and spelling.count(".") == 1:
+        public = spelling.split(".", 1)[1]
+    else:
+        return
+    if right.type == "identifier":
+        unit.exports[public].append((None, text(right)))
+    elif right.type in ("function_expression", "generator_function", "arrow_function", "class"):
+        node = field(right, "name") or right
+        line, column = pos(node)
+        matches = [uid for uid, symbol in unit.symbols.items()
+                   if symbol["line"] == line and symbol["column"] == column]
+        if len(matches) == 1:
+            uid = matches[0]
+            local = unit.symbols[uid]["name"]
+            if uid not in unit.root.names[local]:
+                unit.root.names[local].append(uid)
+            unit.exports[public].append((None, local))
+
+
+def bind_require_declaration(scope, name, value):
+    call = require_call(scope, value)
+    if not call or name is None:
+        return False
+    if name.type == "identifier":
+        record_require(scope, name, None, call, namespace=True)
+        return True
+    if name.type == "object_pattern":
+        for child in name.named_children:
+            if child.type == "shorthand_property_identifier_pattern":
+                record_require(scope, child, text(child), call)
+            elif child.type == "pair_pattern":
+                key = field(child, "key")
+                target = field(child, "value")
+                if key and key.type in ("property_identifier", "identifier") and target and target.type == "identifier":
+                    record_require(scope, target, text(key), call)
+        return True
+    return False
 
 
 def collect(unit, root):

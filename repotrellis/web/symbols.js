@@ -80,18 +80,28 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
   function search(offset=0) {
     clearTimeout(timer);
     const filters = Object.fromEntries(fields.map(k=>[k,input(k).value]));
-    request('symbols',{...filters,offset,exclude:exclude()},result=>{
+    const recommend = input('recommend').checked && !filters.kind;
+    request('symbols',{...filters,offset,exclude:exclude(),recommend},result=>{
       if (!input('kind').options.length) fillSelect(input('kind'),result.types,'All kinds','');
       pager(input('pages'),offset,result,search);
-      input('coverage').textContent = result.skipped+' files skipped'+(result.truncated?' · Scan truncated':'');
+      input('coverage').textContent = result.skipped+' files skipped'+(result.truncated?' · Scan truncated':'')+
+        (result.recommended?' · Recommended functions, classes and methods':'');
       const list = input('list');
       list.replaceChildren();
-      if (!result.total) list.append(el('p','No matches. Try clearing filters.','empty'));
+      if (!result.total) {
+        const file = input('file').value;
+        let message = 'No matches. Try clearing filters.';
+        if (recommend && file) message = 'No recommended functions, classes or methods in this file. Uncheck Recommended symbols to browse imports, parameters and variables.';
+        else if (recommend) message = 'No recommended functions, classes or methods match. Uncheck Recommended symbols to browse every declaration kind.';
+        else if (file) message = 'No symbols in this file match the current filters. The file may have been skipped by the symbol index.';
+        list.append(el('p',message,'empty'));
+      }
       for (const n of result.items) {
         const row = button((n.level?'↳ ':'')+name(n),()=>choose(n),'file-row');
         row.dataset.uid = n.id;
         row.style.paddingLeft = (6+Math.min(n.level,5)*10)+'px';
-        row.append(el('small',kind(n)+' · '+location(n)));
+        const links = n.resolved_links ? ' · '+n.resolved_links+' resolved links' : '';
+        row.append(el('small',kind(n)+' · '+location(n)+links));
         list.append(row);
       }
       list.scrollTop=0;
@@ -187,7 +197,9 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
         rebuildGraph();
       }));
     detail.append(Impact.launch(n));
-    if (!r.edges.length) detail.append(el('p','No visible links. Check direction, excluded files and relation types. Dynamic calls may be unresolved.','metric-note'));
+    if (!r.edges.length) detail.append(el('p', input('candidates').checked ?
+      'No visible links in this neighborhood. Dynamic calls, skipped files and excluded relation types can hide real connections.' :
+      'No resolved links in this neighborhood. Enable Candidates to inspect uncertain targets, or check direction and relation types. Missing edges are not proof that a call cannot occur.','metric-note'));
     if (r.parent) detail.append(el('p','Parent scope · '+n.scope),link(r.parent));
     detail.append(el('p',m.callers+' resolved callers · '+m.targets+' unique resolved targets'),
       el('p',m.calls+' call sites · '+(m.calls-m.ambiguous-m.unresolved_calls)+' resolved · '+m.ambiguous+' candidate · '+m.unresolved_calls+' unresolved'),
@@ -341,8 +353,11 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
     graph();
   };
   input('search').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>search(),180);};
+  for (const key of ['directory','file','language','kind']) input(key).onchange=()=>search();
+  input('recommend').onchange=()=>search();
   input('clear').onclick=()=>{
     input('is_test').checked=input('is_config').checked=false;
+    input('recommend').checked=true;
     scope();
     expanded=new Set();
     graph();
@@ -365,6 +380,7 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
     input('list').replaceChildren();
     input('count').textContent='';
     input('kind').replaceChildren();
+    input('recommend').checked=true;
     $('symbol-open').disabled=false;
     for(const b of input('kinds').querySelectorAll('input')) b.checked=['call','new'].includes(b.value);
     input('candidates').checked=false;
@@ -377,8 +393,12 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
       pending.get('neighborhood')?.abort();
       previousFile=file;
       active=lastGraph=null;
-      detail.replaceChildren(el('p','Select a symbol to see its declaration, callers and references.','empty'));
-      stage.replaceChildren(el('p','Choose a symbol from the list to begin.','graph-empty'));
+      detail.replaceChildren(el('p', file ?
+        'Recommended functions, classes and methods from this file are listed first. Select one to see resolved callers and references. Uncheck Recommended symbols to browse every declaration kind.' :
+        'Select a recommended function, class or method to see its declaration, callers and references. Uncheck Recommended symbols to browse every declaration kind.','empty'));
+      stage.replaceChildren(el('p', file ?
+        'Choose a recommended symbol from this file to begin.' :
+        'Choose a symbol from the list to begin.','graph-empty'));
       input('count').textContent='';
       fillSelect(input('file'),[...files.keys()].sort(),'All files','');
       fillSelect(input('directory'),directoryOptions(report.nodes).filter(d=>d!=='.'),'All directories','');

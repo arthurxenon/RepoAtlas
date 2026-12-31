@@ -6,7 +6,12 @@
 - Existing RepoAtlas releases and historical validation remain available; schema version 1, graph semantics and JSON field names are unchanged.
 - The local HTTP token header is now `X-RepoTrellis-Token`. The former header remains accepted for migration. Browser preferences are retained.
 - Updated the README, user guide, screenshots, demo, packaging checks and test tooling for the new name.
-- This is a development candidate, not a published release. The renamed distribution has not been published to PyPI.
+- The dashboard now reports call-index resolved, candidate and unresolved counts. Until the index is built it shows that state instead of a misleading zero. Schema 1 `stats.resolved_calls` remains the legacy Python heuristic.
+- Symbol Graph opens a selected file on recommended functions, classes and methods, ranked by resolved links. Files without those declarations show an empty recommended list. All declaration kinds remain available.
+- Impact Analysis distinguishes an empty resolved search from candidate-only links and offers to include candidates without enabling them automatically.
+- CommonJS resolution now handles `require('.')`, `require('..')`, directory indexes, `package.json` `main`, and supported `module.exports` / `exports.name` / destructured `require` bindings. Dynamic and computed cases stay unresolved.
+- Added contributing notes and GitHub issue templates. Installation instructions are at the start of the README.
+- This is a development candidate, not a published release. The renamed distribution has not been published to PyPI. Version remains `0.2.1.dev0`.
 
 ## 0.2.0
 
