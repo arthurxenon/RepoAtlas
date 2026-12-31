@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.2.1-9be0c3?style=flat-square" alt="Version v0.2.1"></a>
+  <a href="https://pypi.org/project/xenoravel/"><img src="https://img.shields.io/pypi/v/xenoravel?style=flat-square&color=9be0c3" alt="PyPI version"></a>
   <a href="https://github.com/arthurxenon/Xenoravel/actions/workflows/ci.yml"><img src="https://github.com/arthurxenon/Xenoravel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-81b7f4?style=flat-square" alt="Python 3.10 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-9be0c3?style=flat-square" alt="MIT license"></a>
@@ -23,23 +23,26 @@
 
 ## A map of your codebase
 
+Xenoravel is a local repository architecture explorer that turns source files into navigable dependency graphs. Start with a high-level map of the repository, drill down into individual files, and inspect imports, symbols, coupling and circular dependencies without running the code being analyzed.
+
+It is built for understanding unfamiliar repositories, reviewing AI-generated code and exploring the structure of growing projects. No accounts, API keys, cloud processing or telemetry are required to use the application.
+
 **Formerly RepoAtlas.** Xenoravel is the new name of this project. Earlier releases remain available under their original name; the unrelated PyPI package `repoatlas` is not this project.
 
 ## Installation
 
-Requires **Python 3.10+**. The distribution, CLI and Python import are all named `xenoravel`. Do not install the unrelated PyPI package named `repoatlas`. Version 0.2.1 is prepared for publication; this repository does not claim that the package is already on PyPI.
+Requires **Python 3.10+**. The distribution, CLI and Python import are all named `xenoravel`. Do not install the unrelated PyPI package named `repoatlas`.
 
 ### Install from PyPI
 
-After `xenoravel` 0.2.1 is published to PyPI:
+Install [Xenoravel on PyPI](https://pypi.org/project/xenoravel/) in your Python environment, then launch it from the repository you want to explore:
 
 ```sh
 python -m pip install xenoravel
-xenoravel --version
-xenoravel doctor
+xenoravel serve .
 ```
 
-Until that publication is available, install from a GitHub Releases wheel or from a local checkout.
+Use `xenoravel --version` to check the installed version and `xenoravel doctor` to check your environment. Prefer a virtual environment for installation. Alternatively, install from a GitHub Releases wheel or from a local checkout.
 
 ### Install a wheel from GitHub Releases
 
@@ -84,11 +87,7 @@ python -m pip install --upgrade dist/xenoravel-0.2.1-py3-none-any.whl
 xenoravel --version
 ```
 
-The local source distribution is `dist/xenoravel-0.2.1.tar.gz`. After installation, the browser opens `http://127.0.0.1:8765`. Use Ctrl+C to stop the server.
-
-Xenoravel is a local repository architecture explorer that turns source files into navigable dependency graphs. Start with a high-level map of the repository, drill down into individual files, and inspect imports, symbols, coupling and circular dependencies without running the code being analyzed.
-
-It is built for understanding unfamiliar repositories, reviewing AI-generated code and exploring the structure of growing projects. No accounts, API keys, cloud processing or telemetry are required to use the application.
+The local source distribution is `dist/xenoravel-0.2.1.tar.gz`. After running `xenoravel serve .`, the browser opens `http://127.0.0.1:8765`. Use Ctrl+C to stop the server.
 
 <p align="center">
   <img src="docs/assets/xenoravel-demo.gif" alt="Xenoravel demonstration: directory overview, file dependencies, symbol graph, upstream impact analysis, and exact source locations" width="100%">

@@ -6,7 +6,7 @@
 
 - RepoAtlas is now Xenoravel. The Python distribution, import package and command are all named `xenoravel`. Historical RepoAtlas releases remain available under their original name. Schema version 1, graph semantics and JSON field names are unchanged.
 - The local HTTP token header is now `X-Xenoravel-Token`. Previous `X-RepoAtlas-Token` and `X-RepoTrellis-Token` headers remain accepted for migration. Browser preferences are retained.
-- Updated the README, user guide, screenshots, demo, packaging checks and test tooling for the new name. Installation instructions cover a future PyPI release, GitHub Releases wheels and a local checkout.
+- Updated the README, user guide, screenshots, demo, packaging checks and test tooling for the new name. Installation instructions cover PyPI, GitHub Releases wheels and a local checkout.
 - First-run call statistics now come from the symbol index: resolved, candidate and unresolved counts. Until the index is built the dashboard shows that state instead of a misleading zero. Schema 1 `stats.resolved_calls` remains the legacy Python heuristic.
 - Symbol Graph opens a selected file on recommended functions, classes and methods, ranked by resolved links. Files without those declarations show an empty recommended list. All declaration kinds remain available.
 - Impact Analysis distinguishes an empty resolved search from candidate-only links and offers to include candidates without enabling them automatically.
@@ -14,7 +14,7 @@
 - Changing, creating or removing `package.json` or `tsconfig.json` invalidates a scan, including after the symbol index is built, and asks for Analyze again.
 - Added contributing notes and GitHub issue templates.
 
-This changelog describes the 0.2.1 source tree. It does not claim that the distribution has already been published to PyPI or that a GitHub Release has been created.
+- Published Xenoravel 0.2.1 on [PyPI](https://pypi.org/project/xenoravel/0.2.1/) via GitHub Actions Trusted Publishing.
 
 ## 0.2.0
 

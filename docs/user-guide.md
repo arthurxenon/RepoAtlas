@@ -18,7 +18,13 @@ Use **Files** to return and **Analyze** after edits.
 
 ## Quick start
 
-After `xenoravel` 0.2.1 is published to PyPI, install it with `python -m pip install xenoravel`. This guide does not claim that the package is already published.
+Install [Xenoravel from PyPI](https://pypi.org/project/xenoravel/) in an active virtual environment, then run it from the repository you want to explore:
+
+```sh
+python -m pip install xenoravel
+xenoravel doctor
+xenoravel serve .
+```
 
 To install a GitHub Releases wheel or a locally built archive in an active virtual environment, run
 `python -m pip install --upgrade xenoravel-0.2.1-py3-none-any.whl`
