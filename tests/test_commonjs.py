@@ -225,3 +225,35 @@ class CommonJSTests(unittest.TestCase):
             run, = [s["id"] for s in snap.rows if s["name"] == "run"]
             result = snap.analysis.query(run, direction="downstream", candidates=False)
             self.assertEqual("lib.js" in result["files"], expected)
+
+    def test_alias_exports_resolve(self):
+        for body in ("exports.f=f; module.exports=exports",
+                     "module.exports=exports; exports.f=f",
+                     "exports=module.exports; exports.f=f",
+                     "module.exports=exports={f}",
+                     "exports=module.exports={f}",
+                     "exports.f=f; module.exports=module.exports",
+                     "exports.f=f; module.exports={}; module.exports=exports",
+                     "exports.f=f; module.exports={f:g}; module.exports=exports"):
+            with self.subTest(body=body):
+                self.scan({"lib.js": "function f(){} function g(){} " + body,
+                           "main.js": "const x=require('./lib'); x.f()"})
+                self.call("main.js", "x.f", "resolved", ("lib.js", "f"))
+
+    def test_alias_exports_stay_conservative(self):
+        for body in ("exports.f=f; exports={f:g}",
+                     "exports.f=f; module.exports={f:g}",
+                     "module.exports={}; exports.f=f",
+                     "exports.f=f; if(flag) module.exports=exports",
+                     "function reset(){ module.exports=exports } exports.f=f",
+                     "exports.f=f; module.exports=unknown()",
+                     "module.exports=function(){}; module.exports=exports;"):
+            with self.subTest(body=body):
+                self.scan({"lib.js": "function f(){} function g(){} " + body,
+                           "main.js": "const x=require('./lib'); x.f()"})
+                if body == "exports.f=f; module.exports={f:g}":
+                    self.call("main.js", "x.f", "resolved", ("lib.js", "g"))
+                elif body == "exports.f=f; exports={f:g}":
+                    self.call("main.js", "x.f", "resolved", ("lib.js", "f"))
+                else:
+                    self.call("main.js", "x.f", "unresolved")

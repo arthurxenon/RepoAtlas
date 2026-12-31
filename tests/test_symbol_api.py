@@ -67,6 +67,43 @@ def ref(): return leaf
             self.scan = self.post("scan", path=str(self.root))["scan"]
             self.post("symbols")
 
+    def test_snapshot_config_changes(self):
+        (self.root / "main.js").write_text("require('./pkg')")
+        for name in ("index.js", "a.js", "b.js"):
+            (self.root / "pkg" / name).write_text("module.exports = () => 1")
+        (self.root / "app.ts").write_text("import './alias'\n")
+        (self.root / "src").mkdir()
+        (self.root / "src" / "one.ts").write_text("export {}\n")
+        (self.root / "src" / "two.ts").write_text("export {}\n")
+        cases = (
+            (self.root / "pkg/package.json", '{"main":"a.js"}', '{"main":"b.js"}'),
+            (self.root / "tsconfig.json",
+             '{"compilerOptions":{"baseUrl":".","paths":{"alias":["src/one.ts"]}}}',
+             '{"compilerOptions":{"baseUrl":".","paths":{"alias":["src/two.ts"]}}}'),
+        )
+        for path, first, second in cases:
+            for action, setup, mutate in (
+                    ("change", first, second),
+                    ("create", None, first),
+                    ("delete", first, None)):
+                with self.subTest(path=path, action=action):
+                    if path.exists():
+                        path.unlink()
+                    if setup is not None:
+                        path.write_text(setup)
+                    self.scan = self.post("scan", path=str(self.root))["scan"]
+                    self.post("symbols")
+                    if mutate is None:
+                        path.unlink()
+                    else:
+                        path.write_text(mutate)
+                    self.assertIn("Analyze again", self.post("symbols", 400)["error"])
+                    self.scan = self.post("scan", path=str(self.root))["scan"]
+                    self.post("symbols")
+                    self.post("impact", start="main.js", graph="file")
+            if path.exists():
+                path.unlink()
+
     def test_search(self):
         rows = self.post("symbols", q="LEAF", language="Python", kind="function")["items"]
         self.assertEqual(len({r["id"] for r in rows}), 2)
