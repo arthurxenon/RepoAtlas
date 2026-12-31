@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const V=require('../repotrellis/web/views.js');
+const V=require('../xenoravel/web/views.js');
 const nodes=['a/x','a/sub/y','b/z','c/w','d/t'].map((id,i)=>({
   id,directory:id.slice(0,id.lastIndexOf('/')),language:i===4?'Python':'TypeScript',
   is_config:i===3,is_test:i===1,cycle:i<3?1:null,runtime_cycle:i===0?1:null
@@ -81,7 +81,7 @@ test('layered layout is repeatable after filtering',()=>{
   assert.deepEqual([...V.layered(g)],[...V.layered(g)]);
 });
 
-const {symbolLayout}=require('../repotrellis/web/symbols.js');
+const {symbolLayout}=require('../xenoravel/web/symbols.js');
 test('symbol ranks put callers left and targets right without merging names',()=>{
   const rows=[0,-1,1,1].map((rank,id)=>({rank,id,name:'same'}));
   const points=symbolLayout(rows);
@@ -98,7 +98,7 @@ test('a wide frontier has distinct positions, including isolated root',()=>{
 });
 
 test('display filters preserve graph inputs',()=>{
-  const {displayMatch}=require('../repotrellis/web/impact.js');
+  const {displayMatch}=require('../xenoravel/web/impact.js');
   assert.deepEqual(nodes.filter(n=>displayMatch(n,'TypeScript','','test')), [nodes[1]]);
   assert.ok(displayMatch({...nodes[2],is_config:true},'','b','config'));
   assert.deepEqual(nodes.filter(n=>displayMatch(n,'Python','','other')), [nodes[4]]);
@@ -106,7 +106,7 @@ test('display filters preserve graph inputs',()=>{
 });
 
 test('symbol labels retain scope and suffix',()=>{
-  const {shortSymbol}=require('../repotrellis/web/symbols.js');
+  const {shortSymbol}=require('../xenoravel/web/symbols.js');
   assert.equal(shortSymbol('short'),'short');
   assert.equal(shortSymbol('Widget.longImplementation.initialize'),'Widget…initialize');
 });

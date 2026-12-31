@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 
 def check(browser, source, root):
-    proc = subprocess.Popen([sys.executable, '-B', '-m', 'repotrellis', 'serve', str(root.resolve()),
+    proc = subprocess.Popen([sys.executable, '-B', '-m', 'xenoravel', 'serve', str(root.resolve()),
                              '--no-browser', '--port', '0'], cwd=source, stdout=subprocess.PIPE, text=True)
     try:
         url = proc.stdout.readline().split()[-1]

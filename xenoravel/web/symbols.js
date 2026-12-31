@@ -48,7 +48,7 @@ const Symbols = typeof document === 'undefined' ? null : (() => {
     status.textContent = 'Loading…';
     try {
       const response = await fetch('/api/'+route,{method:'POST',signal:controller.signal,
-        headers:{'Content-Type':'application/json','X-RepoTrellis-Token':config.token},
+        headers:{'Content-Type':'application/json','X-Xenoravel-Token':config.token},
         body:JSON.stringify({...data,scan:scanId})});
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);

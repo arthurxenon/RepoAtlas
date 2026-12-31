@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="RepoTrellis — understand the architecture behind your code" width="100%">
+  <img src="docs/assets/banner.svg" alt="Xenoravel — unravel the architecture of your code" width="100%">
 </p>
 
 <p align="center">
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.2.1.dev0-9be0c3?style=flat-square" alt="Development version v0.2.1.dev0"></a>
-  <a href="https://github.com/arthurxenon/RepoTrellis/actions/workflows/ci.yml"><img src="https://github.com/arthurxenon/RepoTrellis/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/arthurxenon/Xenoravel/actions/workflows/ci.yml"><img src="https://github.com/arthurxenon/Xenoravel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-81b7f4?style=flat-square" alt="Python 3.10 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-9be0c3?style=flat-square" alt="MIT license"></a>
 </p>
@@ -17,20 +17,20 @@
   <a href="docs/interactive-symbols.md">Interactive Symbol Graph</a> ·
   <a href="docs/symbols.md">Experimental symbol resolution</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
-  <a href="https://github.com/arthurxenon/RepoTrellis/releases">Downloads</a>
+  <a href="https://github.com/arthurxenon/Xenoravel/releases">Downloads</a>
 </p>
 
 ## A map of your codebase
 
-**Formerly RepoAtlas.** RepoTrellis is the new name of this project. Earlier releases remain available under their original name; the unrelated PyPI package `repoatlas` is not this project.
+**Formerly RepoAtlas.** Xenoravel is the new name of this project. Earlier releases remain available under their original name; the unrelated PyPI package `repoatlas` is not this project.
 
-RepoTrellis is a local repository architecture explorer that turns source files into navigable dependency graphs. Start with a high-level map of the repository, drill down into individual files, and inspect imports, symbols, coupling and circular dependencies without running the code being analyzed.
+Xenoravel is a local repository architecture explorer that turns source files into navigable dependency graphs. Start with a high-level map of the repository, drill down into individual files, and inspect imports, symbols, coupling and circular dependencies without running the code being analyzed.
 
 It is built for understanding unfamiliar repositories, reviewing AI-generated code and exploring the structure of growing projects. No accounts, API keys, cloud processing or telemetry are required to use the application.
 
 <p align="center">
-  <img src="docs/assets/repotrellis-demo.gif" alt="RepoTrellis demonstration: directory overview, file dependencies, symbol graph, upstream impact analysis, and exact source locations" width="100%">
-  <br><sub>RepoTrellis exploring its own source code. The animation shows a real scan, including potential impact chains and related tests. Intentionally invalid test fixtures are included in the repository.</sub>
+  <img src="docs/assets/xenoravel-demo.gif" alt="Xenoravel demonstration: directory overview, file dependencies, symbol graph, upstream impact analysis, and exact source locations" width="100%">
+  <br><sub>Xenoravel exploring its own source code. The animation shows a real scan, including potential impact chains and related tests. Intentionally invalid test fixtures are included in the repository.</sub>
 </p>
 
 ## Quick start
@@ -40,8 +40,8 @@ Requires **Python 3.10+**. Install in a virtual environment so the CLI and nativ
 ### Install from source
 
 ```sh
-git clone https://github.com/arthurxenon/RepoTrellis.git
-cd RepoTrellis
+git clone https://github.com/arthurxenon/Xenoravel.git
+cd Xenoravel
 python -m venv .venv
 ```
 
@@ -50,8 +50,8 @@ python -m venv .venv
 
 ```powershell
 .\.venv\Scripts\python -m pip install .
-.\.venv\Scripts\repotrellis doctor
-.\.venv\Scripts\repotrellis serve .
+.\.venv\Scripts\xenoravel doctor
+.\.venv\Scripts\xenoravel serve .
 ```
 
 </details>
@@ -62,34 +62,34 @@ python -m venv .venv
 ```sh
 . .venv/bin/activate
 python -m pip install .
-repotrellis doctor
-repotrellis serve .
+xenoravel doctor
+xenoravel serve .
 ```
 
 </details>
 
-The distribution, CLI and Python import all use `repotrellis`. The renamed package is not yet published to PyPI. To migrate from a GitHub-installed RepoAtlas release in an existing environment, uninstall the old `repoatlas-local` distribution first, or create a fresh virtual environment. Do not install the unrelated `repoatlas` package from PyPI. `pip` installs the native parser dependencies; the application itself performs no runtime package installation.
+The distribution, CLI and Python import all use `xenoravel`. The renamed package is not yet published to PyPI. To migrate from a GitHub-installed RepoAtlas release in an existing environment, uninstall the old `repoatlas-local` distribution first, or create a fresh virtual environment. Do not install the unrelated `repoatlas` package from PyPI. `pip` installs the native parser dependencies; the application itself performs no runtime package installation.
 
 ### Install a locally built development wheel
 
 The renamed version is in development and is not yet published to PyPI. For a locally built wheel in `dist/`, run
 
 ```sh
-python -m pip install --upgrade dist/repotrellis-0.2.1.dev0-py3-none-any.whl
-repotrellis --version
-repotrellis doctor
-repotrellis serve /path/to/your/project
+python -m pip install --upgrade dist/xenoravel-0.2.1.dev0-py3-none-any.whl
+xenoravel --version
+xenoravel doctor
+xenoravel serve /path/to/your/project
 ```
 
-To install the source distribution instead, use `python -m pip install --upgrade dist/repotrellis-0.2.1.dev0.tar.gz`.
+To install the source distribution instead, use `python -m pip install --upgrade dist/xenoravel-0.2.1.dev0.tar.gz`.
 
-On Windows, pass a quoted directory path, for example `repotrellis serve ".\example"`.
+On Windows, pass a quoted directory path, for example `xenoravel serve ".\example"`.
 
 The browser opens the explorer at `http://127.0.0.1:8765`. Use Ctrl+C to stop the server. If the port is occupied, use `--port 0` to pick a free port.
 
 ### Explore a repository
 
-After installation, run `repotrellis serve .`. Select a file or symbol and choose **Impact Analysis ·
+After installation, run `xenoravel serve .`. Select a file or symbol and choose **Impact Analysis ·
 Dependency Path**. Inspect upstream callers, follow downstream imports, or
 export chains with source locations. See [limits and Python API](docs/impact.md).
 
@@ -105,8 +105,8 @@ candidates in the symbol index. Package attributes take precedence over matching
 submodules when statically known. Dynamic imports and execution order can leave
 targets unresolved.
 
-Export the index with `repotrellis symbols . -o symbols.json`
-or the call graph with `repotrellis calls . -o calls.json`.
+Export the index with `xenoravel symbols . -o symbols.json`
+or the call graph with `xenoravel calls . -o calls.json`.
 
 ![Upstream impact analysis with a resolved transitive call chain](docs/assets/impact-rc.png)
 
@@ -116,15 +116,15 @@ or the call graph with `repotrellis calls . -o calls.json`.
 Generate a machine-readable architecture report without the UI:
 
 ```sh
-repotrellis scan /path/to/project -o report.json
-repotrellis scan . --max-files 500
-repotrellis --help
+xenoravel scan /path/to/project -o report.json
+xenoravel scan . --max-files 500
+xenoravel --help
 ```
 
 Use the public Python API in your own tooling:
 
 ```python
-from repotrellis.analyzer import analyze
+from xenoravel.analyzer import analyze
 
 report = analyze("./my-project")
 print(report["stats"])
@@ -197,7 +197,7 @@ The experimental [symbol index](docs/symbols.md) and [call graph](docs/call-grap
 
 ## Local-first by design
 
-RepoTrellis reads source text rather than executing programs or importing their modules. Its HTTP server binds to IPv4 loopback only and uses a local session token with host/origin validation. The tool is designed for local use, not exposure as a public server. Reports contain absolute repository paths, and the browser can store recent paths and preferences locally — inspect exported data before sharing it.
+Xenoravel reads source text rather than executing programs or importing their modules. Its HTTP server binds to IPv4 loopback only and uses a local session token with host/origin validation. The tool is designed for local use, not exposure as a public server. Reports contain absolute repository paths, and the browser can store recent paths and preferences locally — inspect exported data before sharing it.
 
 ## Documentation and development
 
@@ -238,7 +238,7 @@ python -m pip check
 
 ## Static analysis limitations
 
-RepoTrellis is an architecture exploration aid, not a compiler or a proof of correctness. Dynamic dispatch and computed imports are not fully resolved; results are approximate. A structural cycle or high degree alone is not evidence of a bug. Source files, directory exclusions, supported configuration cases and the visualization cap are documented in the [user guide](docs/user-guide.md).
+Xenoravel is an architecture exploration aid, not a compiler or a proof of correctness. Dynamic dispatch and computed imports are not fully resolved; results are approximate. A structural cycle or high degree alone is not evidence of a bug. Source files, directory exclusions, supported configuration cases and the visualization cap are documented in the [user guide](docs/user-guide.md).
 
 Python absolute self-imports can select the wrong target when a package attribute shares a name with a submodule. See the [example and review guidance](docs/symbols.md#absolute-self-imports).
 

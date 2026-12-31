@@ -30,14 +30,14 @@ visible. Export all JSON includes the full bounded response and query.
 ## Python
 
 ```python
-from repotrellis.analyzer import analyze_symbols
-from repotrellis.impact import Architecture
+from xenoravel.analyzer import analyze_symbols
+from xenoravel.impact import Architecture
 
 report = analyze_symbols(".")
 analysis = Architecture.from_report(report)
-impact = analysis.query("repotrellis/graph.py", graph="file")
-path = analysis.query("repotrellis/analyzer.py", graph="file",
-                      end="repotrellis/graph.py", depth=5, limit=3)
+impact = analysis.query("xenoravel/graph.py", graph="file")
+path = analysis.query("xenoravel/analyzer.py", graph="file",
+                      end="xenoravel/graph.py", depth=5, limit=3)
 for edge in analysis.resolved["calls"].edges[:1]:
     print(analysis.query(edge["source"], end=edge["target"]))
 print(analysis.diagnostics()["calls"]["fanIn"])

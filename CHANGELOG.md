@@ -2,9 +2,9 @@
 
 ## 0.2.1 (in development)
 
-- RepoAtlas is now RepoTrellis. The Python distribution, import package and command are all named `repotrellis`.
+- RepoAtlas is now Xenoravel. The Python distribution, import package and command are all named `xenoravel`.
 - Existing RepoAtlas releases and historical validation remain available; schema version 1, graph semantics and JSON field names are unchanged.
-- The local HTTP token header is now `X-RepoTrellis-Token`. The former header remains accepted for migration. Browser preferences are retained.
+- The local HTTP token header is now `X-Xenoravel-Token`. Previous headers remain accepted for migration. Browser preferences are retained.
 - Updated the README, user guide, screenshots, demo, packaging checks and test tooling for the new name.
 - This is a development candidate, not a published release. The renamed distribution has not been published to PyPI.
 

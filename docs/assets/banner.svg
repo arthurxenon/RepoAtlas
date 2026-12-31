@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" role="img" aria-labelledby="title description">
-  <title id="title">RepoTrellis</title><desc id="description">Understand the architecture behind your code. Local repository architecture explorer.</desc>
+  <title id="title">Xenoravel</title><desc id="description">Unravel the architecture of your code. Local repository architecture explorer.</desc>
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111a18"/><stop offset="1" stop-color="#14191f"/></linearGradient>
     <radialGradient id="glow"><stop stop-color="#396b57" stop-opacity=".3"/><stop offset="1" stop-color="#396b57" stop-opacity="0"/></radialGradient>
@@ -14,14 +14,14 @@
     <g transform="translate(64 60)">
       <rect width="80" height="80" rx="20" fill="#203d32" stroke="#396b57"/>
       <g transform="scale(.625)" fill="none" stroke="#9be0c3" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M64 26 29 48 29 81 64 103 99 81 99 48Z" opacity=".55"/>
-        <path d="M29 48 64 65 99 48M64 26V65L99 81M29 81 64 65V103"/>
-        <g fill="#9be0c3" stroke="none"><circle cx="64" cy="26" r="7"/><circle cx="29" cy="48" r="7"/><circle cx="99" cy="48" r="7"/><circle cx="29" cy="81" r="7"/><circle cx="99" cy="81" r="7"/><circle cx="64" cy="103" r="7"/><circle cx="64" cy="65" r="9.5" fill="#d2f5e7"/></g>
+        <path d="M29 29 99 99M99 29 29 99"/>
+        <path d="M29 29H99M29 99H99M64 16V112" opacity=".55"/>
+        <g fill="#9be0c3" stroke="none"><circle cx="29" cy="29" r="7"/><circle cx="99" cy="29" r="7"/><circle cx="29" cy="99" r="7"/><circle cx="99" cy="99" r="7"/><circle cx="64" cy="16" r="6"/><circle cx="64" cy="112" r="6"/><circle cx="64" cy="64" r="9.5" fill="#d2f5e7"/></g>
       </g>
     </g>
-    <text x="64" y="218" font-family="Segoe UI,Arial,sans-serif" font-size="75" letter-spacing="-3" font-weight="700" fill="#eef2f4">Repo<tspan fill="#9be0c3">Trellis</tspan></text>
-    <text x="68" y="273" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="600" fill="#d9e4e2">Understand the architecture</text>
-    <text x="68" y="312" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="600" fill="#d9e4e2">behind your code.</text>
+    <text x="64" y="218" font-family="Segoe UI,Arial,sans-serif" font-size="75" letter-spacing="-3" font-weight="700" fill="#eef2f4">Xeno<tspan fill="#9be0c3">ravel</tspan></text>
+    <text x="68" y="273" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="600" fill="#d9e4e2">Unravel the architecture</text>
+    <text x="68" y="312" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="600" fill="#d9e4e2">of your code.</text>
     <path d="M68 356H544" stroke="#344842"/>
     <text x="68" y="392" font-family="Segoe UI,Arial,sans-serif" font-size="17" fill="#93a8a6">Static analysis  ·  Interactive graphs  ·  Local-first</text>
     <g stroke="#75a995" stroke-width="2.4" fill="none" opacity=".9" marker-end="url(#arrow)">

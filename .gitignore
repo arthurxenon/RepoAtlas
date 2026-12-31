@@ -8,6 +8,8 @@ dist/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+*.xenoravel.json
+*-xenoravel.json
 *.repotrellis.json
 *-repotrellis.json
 *.repoatlas.json

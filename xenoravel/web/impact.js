@@ -49,7 +49,7 @@ const Impact = typeof document==='undefined'?null:(() => {
     output.textContent='Loading…';
     try {
       const response=await fetch('/api/'+route,{method:'POST',
-        headers:{'Content-Type':'application/json','X-RepoTrellis-Token':config.token},
+        headers:{'Content-Type':'application/json','X-Xenoravel-Token':config.token},
         body:JSON.stringify({...data,scan})});
       const result=await response.json();
       if(token!==revision) return;
@@ -161,7 +161,7 @@ const Impact = typeof document==='undefined'?null:(() => {
     bar.prepend('Display only');
     bar.append(button('Export all JSON',()=>{
       const a=el('a');
-      a.download='repotrellis-analysis.json';
+      a.download='xenoravel-analysis.json';
       a.href=URL.createObjectURL(new Blob([JSON.stringify({query,...r})],{type:'application/json'}));
       a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),1000);

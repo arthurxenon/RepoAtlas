@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 import tracemalloc
 
-from repotrellis.calls import CALLS, analyze_calls
+from xenoravel.calls import CALLS, analyze_calls
 from .bench_symbols import generate
 
 

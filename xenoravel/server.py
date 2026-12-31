@@ -92,12 +92,14 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
                 return self._json(200, {"root": str(root), "token": token, "max_files": max_files})
             if route in assets:
                 name, content_type = assets[route]
-                self._send(200, files("repotrellis").joinpath("web", name).read_bytes(), content_type)
+                self._send(200, files("xenoravel").joinpath("web", name).read_bytes(), content_type)
             else:
                 self._json(404, {"error": "Not found"})
 
         def do_POST(self):
-            session_token = self.headers.get("X-RepoTrellis-Token")
+            session_token = self.headers.get("X-Xenoravel-Token")
+            if session_token is None:
+                session_token = self.headers.get("X-RepoTrellis-Token")  # pre-release compatibility
             if session_token is None:
                 session_token = self.headers.get("X-RepoAtlas-Token")
             if not self._allowed() or session_token != token:
@@ -157,7 +159,7 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
 
     with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
         url = f"http://127.0.0.1:{server.server_port}"
-        print(f"RepoTrellis {__version__} is running at {url}\nRepository: {root}\nPress Ctrl+C to stop.", flush=True)
+        print(f"Xenoravel {__version__} is running at {url}\nRepository: {root}\nPress Ctrl+C to stop.", flush=True)
         if open_browser:
             webbrowser.open(url)
         server.serve_forever()

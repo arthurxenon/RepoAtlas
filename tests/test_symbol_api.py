@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from repotrellis.server import serve_local
-from repotrellis.symbol_api import Snapshot
+from xenoravel.server import serve_local
+from xenoravel.symbol_api import Snapshot
 from test_server import FakeServer
 
 
@@ -30,11 +30,11 @@ def construct(): Derived()
 def ref(): return leaf
 """)
         (self.root / "other.py").write_text("def leaf(): pass\n")
-        with patch("repotrellis.server.ThreadingHTTPServer", FakeServer), \
+        with patch("xenoravel.server.ThreadingHTTPServer", FakeServer), \
                 patch.object(FakeServer, "serve_forever", lambda server: setattr(self, "server", server)):
             serve_local(self.root, open_browser=False)
         token = json.loads(self.server.request("GET", "/api/config")[1])["token"]
-        self.headers = {"X-RepoTrellis-Token": token, "Content-Type": "application/json"}
+        self.headers = {"X-Xenoravel-Token": token, "Content-Type": "application/json"}
         self.scan = self.post("scan", path=str(self.root))["scan"]
 
     def post(self, route, expected=200, **data):
@@ -91,7 +91,7 @@ def ref(): return leaf
         self.assertNotIn("unknown", [n["name"] for n in result["nodes"]])
 
     def test_lazy_cache_and_invalidation(self):
-        with patch("repotrellis.server.Snapshot", wraps=Snapshot) as build:
+        with patch("xenoravel.server.Snapshot", wraps=Snapshot) as build:
             self.post("scan", path=str(self.root))
             build.assert_not_called()
             self.post("symbols", 400)
@@ -131,7 +131,7 @@ def ref(): return leaf
     def test_link_replacement(self):
         self.post("symbols")
         # Simulate a reparse point appearing after indexing, including on Windows without symlink privileges.
-        with patch("repotrellis.files._linked", side_effect=lambda p: p.name == "pkg"):
+        with patch("xenoravel.files._linked", side_effect=lambda p: p.name == "pkg"):
             self.post("source", 400, file="pkg/code.py")
 
     def test_paging(self):
@@ -226,7 +226,7 @@ def ref(): return leaf
         self.assertIn(b'rel="icon"', self.server.request("GET", "/")[1])
 
     def test_generator(self):
-        from repotrellis.graph import strongly_connected
+        from xenoravel.graph import strongly_connected
         self.assertEqual(strongly_connected(iter("ab"), [("a", "b"), ("b", "a")]), [["a", "b"]])
 
     def test_inflight_invalidation(self):

@@ -8,7 +8,7 @@ import time
 import tracemalloc
 from pathlib import Path
 
-from repotrellis.analyzer import analyze
+from xenoravel.analyzer import analyze
 
 
 def measure(root):
