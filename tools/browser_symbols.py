@@ -8,7 +8,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from repotrellis.symbol_api import Snapshot
+from xenoravel.symbol_api import Snapshot
 
 
 def ambiguity(page):
@@ -54,7 +54,7 @@ def check(browser, path):
     print(root.name, len(snapshot.rows), len(snapshot.graph.edges), node["qualified"],
           "build s", round(elapsed, 3), "query ms", round(statistics.median(durations), 3),
           len(result["nodes"]), len(result["edges"]), flush=True)
-    proc = subprocess.Popen([sys.executable, "-m", "repotrellis", "serve", str(root),
+    proc = subprocess.Popen([sys.executable, "-m", "xenoravel", "serve", str(root),
                              "--no-browser", "--port", "0"], stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL, text=True)
     page = browser.new_page(viewport={"width": 1366, "height": 768})

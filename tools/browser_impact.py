@@ -7,7 +7,7 @@ import tempfile
 
 from playwright.sync_api import sync_playwright
 
-from repotrellis.symbol_api import Snapshot
+from xenoravel.symbol_api import Snapshot
 
 
 def check(browser, root, fixture=False):
@@ -15,7 +15,7 @@ def check(browser, root, fixture=False):
     edge = next(e for e in snapshot.analysis.resolved["file"].edges
                 if not snapshot.analysis.files[e["source"]]["is_test"] or fixture)
     source, target = edge["source"], edge["target"]
-    proc = subprocess.Popen([sys.executable, "-m", "repotrellis", "serve", str(root),
+    proc = subprocess.Popen([sys.executable, "-m", "xenoravel", "serve", str(root),
                              "--no-browser", "--port", "0"], stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL, text=True)
     page = browser.new_page()

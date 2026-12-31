@@ -48,7 +48,7 @@ full-snapshot traversal.
 ## Loopback API
 
 Use GET /api/config to obtain the local token. All requests below use POST,
-Content-Type application/json and X-RepoTrellis-Token (the legacy X-RepoAtlas-Token is still accepted), with the same Host and
+Content-Type application/json and X-Xenoravel-Token (the legacy X-RepoAtlas-Token is still accepted), with the same Host and
 Origin checks as the file scan. The server accepts bodies up to 65536 bytes.
 
 - /api/scan accepts {"path":"."}. The file report includes an opaque scan ID
@@ -120,7 +120,7 @@ literal script text in a comment, keyboard expansion and file navigation.
 
 | Project / center | Nodes / edges in index | Build s | Local query ms | Visible nodes / edges | Chrome median / max ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| RepoTrellis / walk | 3428 / 2836 | 0.459 | 0.086 | 15 / 32 | 12.5 / 26.3 |
+| RepoAtlas (historical baseline) / walk | 3428 / 2836 | 0.459 | 0.086 | 15 / 32 | 12.5 / 26.3 |
 | Outpost Zero / MainScene.create | 3138 / 3217 | 0.339 | 0.093 | 15 / 27 | 12.6 / 16.8 |
 | Synthetic / hub | 4006 / 4002 | 0.226 | 2.005 | 15 / 14 | 19.3 / 19.7 |
 

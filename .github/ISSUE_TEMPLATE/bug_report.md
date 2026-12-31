@@ -6,13 +6,13 @@ labels: bug
 assignees: ''
 ---
 
-**RepoTrellis version**
-`repotrellis --version`
+**Xenoravel version**
+`xenoravel --version`
 
 **Environment**
 - OS:
 - Python:
-- `repotrellis doctor` output:
+- `xenoravel doctor` output:
 
 **What happened**
 A clear description of the bug. For call statistics, include whether the symbol index was built and the resolved / candidate / unresolved counts if available.

@@ -3,10 +3,10 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from repotrellis.__main__ import main
-from repotrellis.analyzer import analyze, analyze_symbols
-from repotrellis.calls import SymbolGraph, analyze_calls
-from repotrellis.symbol_api import Snapshot
+from xenoravel.__main__ import main
+from xenoravel.analyzer import analyze, analyze_symbols
+from xenoravel.calls import SymbolGraph, analyze_calls
+from xenoravel.symbol_api import Snapshot
 
 
 class CallStatsTests(unittest.TestCase):

@@ -5,13 +5,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from repotrellis import __version__, analyzer
-from repotrellis.graph import build_graph, strongly_connected
-from repotrellis.ir import (Call, Dependency, ImportRef, Missing, Resolution,
+from xenoravel import __version__, analyzer
+from xenoravel.graph import build_graph, strongly_connected
+from xenoravel.ir import (Call, Dependency, ImportRef, Missing, Resolution,
                           SourceFile, Symbol, Syntax, Target)
-from repotrellis.languages import Analyzer, registry
-from repotrellis.languages.javascript import JAVASCRIPT, TYPESCRIPT
-from repotrellis.languages.python import PYTHON
+from xenoravel.languages import Analyzer, registry
+from xenoravel.languages.javascript import JAVASCRIPT, TYPESCRIPT
+from xenoravel.languages.python import PYTHON
 
 
 def parse_links(source, path):

@@ -2,9 +2,9 @@
 
 ## 0.2.1 (in development)
 
-- RepoAtlas is now RepoTrellis. The Python distribution, import package and command are all named `repotrellis`.
+- RepoAtlas is now Xenoravel. The Python distribution, import package and command are all named `xenoravel`.
 - Existing RepoAtlas releases and historical validation remain available; schema version 1, graph semantics and JSON field names are unchanged.
-- The local HTTP token header is now `X-RepoTrellis-Token`. The former header remains accepted for migration. Browser preferences are retained.
+- The local HTTP token header is now `X-Xenoravel-Token`. Previous headers remain accepted for migration. Browser preferences are retained.
 - Updated the README, user guide, screenshots, demo, packaging checks and test tooling for the new name.
 - The dashboard now reports call-index resolved, candidate and unresolved counts. Until the index is built it shows that state instead of a misleading zero. Schema 1 `stats.resolved_calls` remains the legacy Python heuristic.
 - Symbol Graph opens a selected file on recommended functions, classes and methods, ranked by resolved links. Files without those declarations show an empty recommended list. All declaration kinds remain available.

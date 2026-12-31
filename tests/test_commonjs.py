@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from repotrellis.analyzer import analyze, analyze_symbols
+from xenoravel.analyzer import analyze, analyze_symbols
 
 
 class CommonJSTests(unittest.TestCase):

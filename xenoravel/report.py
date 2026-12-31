@@ -51,7 +51,7 @@ def make_report(root: Path, files: dict[str, SourceFile], resolved: dict[str, Re
         reasons = sorted({f.syntax.fallback for f in files.values() if f.syntax.fallback})
         diagnostics.append(Diagnostic("", "Tree-sitter unavailable. " + " / ".join(reasons) +
             ". Lexical scan is approximate and lacks syntax validation and ranges. "
-            "Run repotrellis doctor, then python -m pip install --upgrade . from the source directory."))
+            "Run xenoravel doctor, then python -m pip install --upgrade . from the source directory."))
     groups = [{"files": group, "kind": kind} for group, kind in zip(graph.cycles, graph.kinds)]
     edges = [
         {"source": source, "target": target, "kinds": sorted(edge.kinds),

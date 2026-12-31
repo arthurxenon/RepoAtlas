@@ -1,4 +1,4 @@
-"""Command-line interface for RepoTrellis."""
+"""Command-line interface for Xenoravel."""
 
 import argparse
 import json
@@ -10,7 +10,7 @@ from .analyzer import analyze
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="repotrellis", description="Explore your repository's architecture locally.")
+    parser = argparse.ArgumentParser(prog="xenoravel", description="Explore your repository's architecture locally.")
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor", help="Check interpreter, Git and parser grammars")
@@ -59,9 +59,9 @@ def main(argv=None):
 
             serve_local(args.path, args.port, args.max_files, not args.no_browser)
     except (OSError, ValueError) as exc:
-        parser.exit(1, f"RepoTrellis: {exc}\n")
+        parser.exit(1, f"Xenoravel: {exc}\n")
     except KeyboardInterrupt:
-        print("\nStopped RepoTrellis.", file=sys.stderr)
+        print("\nStopped Xenoravel.", file=sys.stderr)
     return 0
 
 

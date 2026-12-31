@@ -4,9 +4,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from repotrellis import files
-from repotrellis.analyzer import analyze
-from repotrellis.languages.javascript import lexical, parse
+from xenoravel import files
+from xenoravel.analyzer import analyze
+from xenoravel.languages.javascript import lexical, parse
 
 
 class Stability(unittest.TestCase):
@@ -39,11 +39,11 @@ class Stability(unittest.TestCase):
     def test_incompatible_grammar(self):
         self.write("a.ts", "import './b'")
         self.write("b.ts", "")
-        with patch("repotrellis.languages.trees.parse_tree", side_effect=TypeError("ABI mismatch")):
+        with patch("xenoravel.languages.trees.parse_tree", side_effect=TypeError("ABI mismatch")):
             report = analyze(self.root)
         self.assertEqual(len(report["edges"]), 1)
         warning, = report["diagnostics"]
-        for value in ("ABI mismatch", "repotrellis doctor", "pip install"):
+        for value in ("ABI mismatch", "xenoravel doctor", "pip install"):
             self.assertIn(value, warning["message"])
 
     def test_lexical(self):

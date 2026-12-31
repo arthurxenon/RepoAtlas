@@ -3,8 +3,8 @@
 ## Usage
 
 ```sh
-repotrellis symbols . -o symbols.json
-repotrellis calls . --max-files 3000 -o calls.json
+xenoravel symbols . -o symbols.json
+xenoravel calls . --max-files 3000 -o calls.json
 ```
 
 Both commands default to stdout. The first emits the [index](symbols.md) alone.
@@ -12,7 +12,7 @@ The second includes scan coverage. Ordinary scan and analyze reports stay file-l
 See [interactive symbols](interactive-symbols.md) for the additional HTTP queries.
 
 ```python
-from repotrellis.calls import analyze_calls, SymbolGraph
+from xenoravel.calls import analyze_calls, SymbolGraph
 
 graph = analyze_calls(".")
 # Equivalent when a report from analyze_symbols is already available
@@ -22,7 +22,7 @@ calls = graph.project()
 possible = graph.project(expanded=True)
 relationships = graph.project(None, expanded=True)
 reads = graph.project(["read"])
-local = graph.project(file="repotrellis/calls.py")
+local = graph.project(file="xenoravel/calls.py")
 for edge in calls.edges[:1]:
     a, b = edge["source"], edge["target"]
     print(calls.outgoing(a), calls.incoming(b))
@@ -117,12 +117,12 @@ and new only. SCC columns count cyclic components.
 
 | Project | All nodes | Resolved | Candidate | Missing calls | SCC | Expanded SCC | Seconds | Bytes | Peak MiB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| RepoTrellis | 2913 | 310 | 149 | 2134 | 3 | 4 | 0.379 | 4636951 | 11.38 |
+| RepoAtlas (historical baseline) | 2913 | 310 | 149 | 2134 | 3 | 4 | 0.379 | 4636951 | 11.38 |
 | Outpost Zero | 3138 | 363 | 324 | 3719 | 0 | 0 | 0.393 | 5971518 | 15.11 |
 | Mixed 20 | 80 | 20 | 0 | 0 | 2 | 2 | 0.120 | 52025 | 0.28 |
 | Mixed 2000 | 8000 | 2000 | 0 | 0 | 2 | 2 | 14.037 | 5281895 | 23.09 |
 
-No truncation. RepoTrellis skipped two deliberately broken fixtures (broken.ts,
+No truncation. The historical RepoAtlas checkout skipped two deliberately broken fixtures (broken.ts,
 bad.py). No other skips. In a separate 2000-file run the index took 16.243 s
 then 1.194 s on repeat. Graph construction through to_dict added 0.068 s and
 0.050 s respectively. Filesystem effects make single runs variable. These

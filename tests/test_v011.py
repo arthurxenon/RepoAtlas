@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from repotrellis.analyzer import analyze, classify_file
+from xenoravel.analyzer import analyze, classify_file
 
 
 class Version011AnalyzerTests(unittest.TestCase):
