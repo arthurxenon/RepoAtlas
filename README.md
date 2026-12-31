@@ -80,14 +80,26 @@ It is built for understanding unfamiliar repositories, reviewing AI-generated co
 
 ## Quick start
 
-For the **unreleased 0.2.0rc1** install or upgrade this checkout with `python -m pip install --upgrade .` and run
+For the **unreleased 0.2.0rc2** install or upgrade this checkout with `python -m pip install --upgrade .` and run
 `repoatlas serve .`. Select a file or symbol and choose **Impact Analysis ·
 Dependency Path**. Inspect upstream callers, follow downstream imports, or
 export chains with source locations. See [limits and Python API](docs/impact.md).
 Published alpha packages predate these tools.
 
+The server caches one scan and builds its symbol index on demand. There is no
+background file watcher. A mismatch during indexing or a changed source preview
+invalidates the scan for every query. Choose **Analyze** after editing files.
+Unobserved edits can leave cached results visible until the next scan.
+
+Python decorator expressions are indexed as written. A bare decorator is a
+read, and an explicit factory call is a call. Implicit application and returned
+wrappers are outside the call graph. Calls to decorated definitions remain
+candidates in the symbol index. Package attributes take precedence over matching
+submodules when statically known. Dynamic imports and execution order can leave
+targets unresolved.
+
 To test a locally built wheel, run
-`python -m pip install --upgrade dist/repoatlas_local-0.2.0rc1-py3-none-any.whl`
+`python -m pip install --upgrade dist/repoatlas_local-0.2.0rc2-py3-none-any.whl`
 and `repoatlas doctor`. Export the index with `repoatlas symbols . -o symbols.json`
 or the call graph with `repoatlas calls . -o calls.json`.
 
@@ -210,7 +222,7 @@ python -m pip check
 - [x] Type-only dependency classification and cycle detection
 - [x] Overview, File graph, Hierarchical, Matrix and Focus visualization
 - [x] Installable alpha packages, environment diagnostics and local preferences
-- [x] Scope-aware resolution and interactive symbol neighborhoods (development 0.2.0rc1)
+- [x] Scope-aware resolution and interactive symbol neighborhoods (development 0.2.0rc2)
 - [x] Bounded dependency paths, impact analysis and recursion diagnostics
 - [ ] Extended TypeScript configuration and monorepo support
 - [ ] Architecture snapshots, comparison and rules

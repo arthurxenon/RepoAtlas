@@ -234,6 +234,7 @@ function fileLink(path, suffix = '') {
 
 function renderInspector() {
   const container = $('detail'); container.replaceChildren();
+  $('neighbors').disabled = !selection;
   $('clear-selection').hidden = !selection; $('focus-view').disabled = !selection;
   if (!selection || !files.has(selection)) {
     container.append(el('div','Select a file or a graph node to inspect its imports, symbols and calls.','empty detail-empty')); return;

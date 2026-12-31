@@ -2,12 +2,12 @@
 
 See [Architecture impact](impact.md) for file and symbol paths, upstream exposure, exports and diagnostic limits.
 
-In development version 0.2.0rc1, select a file and choose **Explore symbols** or open
+In development version 0.2.0rc2, select a file and choose **Explore symbols** or open
 **Symbol Graph** in the visualization toolbar. See the [interactive guide and API](interactive-symbols.md).
 
 RepoAtlas is a local architecture explorer for source repositories. It builds a navigable map of internal dependencies, highlights circular dependency groups, and exposes file-level symbols and statically resolved Python calls. It is designed for code review and for understanding unfamiliar or AI-generated codebases.
 
-**0.2.0rc1 (unreleased)** · Python 3.10+ · Windows / Linux / macOS · native Tree-sitter grammars
+**0.2.0rc2 (unreleased)** · Python 3.10+ · Windows / Linux / macOS · native Tree-sitter grammars
 
 For a quick review, select a repository and click **Analyze**. Select a file,
 then open **Impact Analysis**. Check **Include type-only** before running.
@@ -147,7 +147,7 @@ tests/              Standard-library unittest suite and eight fixture projects
 
 See [Architecture](architecture.md) for the data flow, extension guide,
 regression snapshots and current limitations. Public entry points and schema 1
-remain compatible in 0.2.0rc1 with additive JSON fields. See the [validation report](validation.md). The language interface is internal.
+remain compatible in 0.2.0rc2 with additive JSON fields. See the [validation report](validation.md). The language interface is internal.
 
 ## Local preferences
 

@@ -1,4 +1,4 @@
-# Interactive Symbol Graph · 0.2.0rc1
+# Interactive Symbol Graph · 0.2.0rc2
 
 ## Explore a declaration
 
@@ -81,8 +81,10 @@ The first symbol request runs the existing analysis pipeline with symbol
 collection and content fingerprints. A lock serializes creation and replacement
 of the single server snapshot. Successful scans replace its generation, including
 when another tab analyzes a different project. Use Analyze after on-disk edits.
-There is no background watcher. The first symbol request reads current disk
-contents, so rescan if files changed since file analysis.
+There is no background watcher. The first indexed request compares source
+fingerprints with the scan. A mismatch then or when reading a source window
+invalidates the entire scan, including in-flight queries that have yet to
+finish validation. Run Analyze again to obtain a fresh scan ID.
 
 The server reuses the full incoming/outgoing adjacency index and resolved
 metrics. Breadth-first traversal visits only the requested neighborhood.

@@ -1,6 +1,6 @@
 """Tree-sitter JS/TS lexical declarations and expression references."""
 from . import Scope
-from ..languages.trees import KINDS
+from ..languages.trees import KINDS, type_star_error
 
 
 def pos(n):
@@ -21,7 +21,7 @@ def token(n, key):
 
 def module_statement(s, n):
     key = pos(n) if field(n, "source") else None
-    typed = token(n, "type")
+    typed = token(n, "type") or any(type_star_error(c) for c in n.children)
     if n.type == "export_statement":
         decl = field(n, "declaration")
         if decl:
@@ -29,6 +29,8 @@ def module_statement(s, n):
         elif token(n, "*") and not typed:
             s.unit.stars.append(key)
         elif (value := field(n, "value")):
+            while value.type == "parenthesized_expression":
+                value = next(c for c in value.named_children if c.type != "comment")
             if value.type == "identifier" and token(n, "default"):
                 s.unit.exports["default"].append((None, text(value)))
             if token(n, "default") and value.type in KINDS:
@@ -101,17 +103,19 @@ def definition(s, n, kind, exported, label=None):
     if name and name.type == "computed_property_name":
         name = None
     spelling = text(name) if name else f"<anonymous@{pos(n)}>"
-    if kind == "method" and spelling == "constructor":
+    object_method = kind == "method" and n.parent.type == "object"
+    if kind == "method" and not object_method and spelling == "constructor":
         kind = "constructor"
     container = kind in ("class", "interface", "type", "enum")
-    uid = s.declare(spelling, kind, pos(name or n), bind=bool(exported or (name and not internal)),
+    uid = s.declare(spelling, kind, pos(name or n), bind=bool(exported or (name and not internal))
+                    and not object_method,
                     exported=exported)
     body = Scope(s.unit, kind if container else "function", s, uid)
     if internal and name:
         body.names[spelling].append(uid)
     if label and (inner := field(n, "name")):
         body.names[text(inner)].append(uid)
-    if kind in ("method", "constructor", "arrow") and s.kind == "class":
+    if not object_method and kind in ("method", "constructor", "arrow") and s.kind == "class":
         body.receiver = "this", s
     if body.receiver or (kind != "arrow" and not container):
         body.names["this"].append(uid)

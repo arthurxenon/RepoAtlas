@@ -24,6 +24,10 @@ def strings(value):
     return value
 
 
+class SourceChanged(ValueError):
+    pass
+
+
 class Snapshot:
     def __init__(self, root, limit):
         self.root = root
@@ -99,10 +103,13 @@ class Snapshot:
             raise ValueError("Unknown source")
         path = files._candidate(self.root, name, LANGUAGES)
         if not path or path.resolve(strict=True) != path or not path.is_relative_to(self.root):
-            raise ValueError("Unsafe source")
-        raw = files.read_source(path)
+            raise SourceChanged("Unsafe source")
+        try:
+            raw = files.read_source(path)
+        except ValueError as exc:
+            raise SourceChanged("Source changed. Analyze again.") from exc
         if sha256(raw).digest() != self.hashes[name]:
-            raise ValueError("Source changed. Analyze again.")
+            raise SourceChanged("Source changed. Analyze again.")
         source = registry(BUILTINS)[path.suffix.lower()].decode(raw)
         lines = source.replace("\r\n", "\n").replace("\r", "\n").split("\n")
         line = number(data, "line", 1, 1, len(lines))
@@ -119,11 +126,12 @@ class Snapshot:
         depth = number(data, "depth", 1, 1, 4)
         limit = number(data, "nodes", 15, 1, 40)
         cap = number(data, "edges", 32, 1, 80)
-        extra = set(strings(data.get("expand", [])))
+        expand = strings(data.get("expand", []))
         kinds = set(strings(data.get("kinds", list(CALLS))))
         possible = data.get("candidates", False)
-        if not kinds.issubset(KINDS) or type(possible) is not bool or len(extra) > 40:
+        if not kinds.issubset(KINDS) or type(possible) is not bool or len(expand) > 40:
             raise ValueError("Invalid filter")
+        extra = set(expand)
         levels = {root: 0}
         queue = deque([root])
         seen, hidden, edges = set(), set(), []

@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from . import __version__
-from .symbol_api import Snapshot
+from .symbol_api import Snapshot, SourceChanged
 from .analyzer import BUILTINS, run_analysis
 
 
@@ -84,7 +84,10 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
         def do_GET(self):
             if not self._allowed():
                 return self._json(403, {"error": "Invalid Host"})
-            route = urlsplit(self.path).path
+            try:
+                route = urlsplit(self.path).path
+            except ValueError:
+                return self._json(400, {"error": "Invalid request target"})
             if route == "/api/config":
                 return self._json(200, {"root": str(root), "token": token, "max_files": max_files})
             if route in assets:
@@ -99,7 +102,10 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
             origin = self.headers.get("Origin")
             if origin and origin not in {f"http://127.0.0.1:{self.server.server_port}", f"http://localhost:{self.server.server_port}"}:
                 return self._json(403, {"error": "Invalid origin"})
-            route = urlsplit(self.path).path
+            try:
+                route = urlsplit(self.path).path
+            except ValueError:
+                return self._json(400, {"error": "Invalid request target"})
             if route not in ("/api/scan", "/api/symbols", "/api/neighborhood", "/api/source", "/api/impact", "/api/path", "/api/architecture"):
                 return self._json(404, {"error": "Not found"})
             try:
@@ -115,12 +121,18 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
                             raise ValueError("Stale scan. Analyze again.")
                         if "snapshot" not in current:
                             built = Snapshot(current["root"], max_files)
-                            current["changed"] = built.hashes != current["hashes"]
+                            if built.hashes != current["hashes"]:
+                                current.clear()
+                                raise ValueError("Sources changed. Analyze again.")
                             current["snapshot"] = built
-                        if current["changed"] and route in ("/api/path", "/api/impact", "/api/architecture"):
-                            raise ValueError("Sources changed. Analyze again.")
                         snapshot = current["snapshot"]
-                    result = snapshot.query(route, request)
+                    try:
+                        result = snapshot.query(route, request)
+                    except (SourceChanged, OSError):
+                        with lock:
+                            if snapshot is current.get("snapshot"):
+                                current.clear()
+                        raise
                     with lock:
                         if snapshot is not current.get("snapshot"):
                             raise ValueError("Stale scan. Analyze again.")

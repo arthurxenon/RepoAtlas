@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.2.0rc1 (unreleased)
+## 0.2.0rc2 (unreleased, pending independent review)
+
+- Separate JS and TS member names from lexical bindings and preserve class expression names.
+- Respect type-only forwarding and parenthesized default exports.
+- Resolve Python package attributes and relative imports at the scan root.
+- Invalidate stale scans across queries, reject malformed request targets and enforce the raw expansion limit.
+- Handle single-pass SCC inputs, enable neighbor filtering on selection and supply an inline favicon.
+- Check both archives and run the installed wheel outside the checkout in CI.
+
+## 0.2.0rc1 (historical candidate)
 
 - Keep the shortest impact chain and show a separate fully resolved route when available within the shared budget.
 - Filter type-only imports in both file queries and label mixed and potential runtime dependencies.

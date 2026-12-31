@@ -46,6 +46,8 @@ class Syntax:
     fallback: str | None = None
     issues: list[str] = field(default_factory=list)
     tree: object | None = field(default=None, repr=False, compare=False)
+    package_names: dict[str, bool] = field(default_factory=dict)
+    prior_package_names: dict[tuple[int, str], bool] = field(default_factory=dict)
 
 
 @dataclass(slots=True)

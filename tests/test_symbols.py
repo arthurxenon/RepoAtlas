@@ -15,6 +15,7 @@ class SymbolTests(unittest.TestCase):
                 f.write_text(source, encoding="utf8")
             report = analyze_symbols(directory)
             self.index = report.pop("symbol_index")
+            self.report = report
             self.assertEqual(report, analyze(directory))
             self.assertEqual(self.index, analyze_symbols(directory)["symbol_index"])
             json.dumps(self.index)
@@ -28,6 +29,9 @@ class SymbolTests(unittest.TestCase):
         self.assertEqual(len(matches), 1, matches)
         r = matches[0]
         self.assertEqual(r["status"], status, r)
+        for uid in r["targets"]:
+            symbol = self.symbols[uid]
+            self.assertTrue(uid.startswith(f"{symbol['file']}#{symbol['line']}:{symbol['column']}:"))
         self.assertCountEqual([(self.symbols[i]["file"], self.symbols[i]["qualified"],
                                 self.symbols[i]["line"]) for i in r["targets"]], targets)
 
@@ -200,3 +204,99 @@ class C:
                      "use.py": "import pkg.lib\npkg.lib.f()\npkg.f()"})
         self.expect("use.py", "pkg.lib.f", "resolved", ("pkg/lib.py", "f", 1))
         self.expect("use.py", "pkg.f", "unresolved")
+
+
+class ReleaseResolution(unittest.TestCase):
+    scan = SymbolTests.scan
+    expect = SymbolTests.expect
+
+    def test_member_names(self):
+        for path in ("x.js", "x.ts"):
+            for source in ("function main(){ const obj = { hidden() {} }; hidden(); }",
+                           "const obj = { hidden() {} }; hidden();",
+                           "class C { hidden() {} field = hidden(); }"):
+                with self.subTest(path=path, source=source):
+                    self.scan(**{path: "function hidden() {}\n" + source})
+                    self.expect(path, "hidden", "resolved", (path, "hidden", 1))
+
+    def test_inner_class(self):
+        for path in ("x.js", "x.ts"):
+            with self.subTest(path=path):
+                self.scan(**{path: "function Inner() {}\nconst C = class Inner {"
+                             " method(){ return new Inner() } };\nInner();"})
+                self.expect(path, "Inner", "resolved", (path, "C", 2), kind="new")
+                self.expect(path, "Inner", "resolved", (path, "Inner", 1))
+
+    def test_barrels(self):
+        for clause, targets in [
+            ("type *", []), ("type { f }", []), ("{ type f }", []),
+            ("*", [("a.ts", "f", 1)]), ("{ f, type T }", [("a.ts", "f", 1)]),
+            ("type * from './a'; export *", [("b.ts", "f", 1)]),
+            ("* from './a'; export *", [("a.ts", "f", 1), ("b.ts", "f", 1)])]:
+            with self.subTest(clause=clause):
+                module = "b" if ";" in clause else "a"
+                self.scan(**{"a.ts": "export function f(){} export interface T {}",
+                             "b.ts": "export function f(){}",
+                             "mid.ts": f"export {clause} from './{module}';",
+                             "bar.ts": "export * from './mid';",
+                             "use.ts": "import { f } from './bar'; f();"})
+                self.expect("use.ts", "f", ["unresolved", "resolved", "candidate"][len(targets)], *targets)
+
+    def test_default(self):
+        for expr, name in [("()=>1", None), ("((()=>1))", None), ("function named(){}", "named")]:
+            with self.subTest(expr=expr):
+                self.scan(**{"a.ts": "export default " + expr + ";",
+                             "use.ts": "import run from './a'; run();"})
+                symbol, = [s for s in self.symbols.values() if s["file"] == "a.ts"]
+                self.expect("use.ts", "run", "resolved", ("a.ts", name or symbol["qualified"], 1))
+
+    def test_root_package(self):
+        self.scan(**{"__init__.py": "", "lib.py": "def f(): pass",
+                     "use.py": "from .lib import f\nf()\nfrom ..lib import f as g\ng()"})
+        self.expect("use.py", "f", "resolved", ("lib.py", "f", 1))
+        self.expect("use.py", "g", "unresolved")
+
+    def test_explicit_submodule(self):
+        self.scan(**{"pkg/__init__.py": "def f(): pass", "pkg/f.py": "def g(): pass",
+                     "use.py": "import pkg.f as mod\nmod.g()\nfrom pkg import f\nf()\nf.g()"})
+        self.expect("use.py", "mod.g", "resolved", ("pkg/f.py", "g", 1))
+        self.expect("use.py", "f", "unresolved")
+        self.expect("use.py", "f.g", "unresolved")
+
+    def test_collision(self):
+        for init, target in [("def f(): pass", "pkg/__init__.py"),
+                             ("from .lib import f", "pkg/lib.py"), ("", None),
+                             ("if flag: from .lib import f", "dynamic"),
+                             ("def __getattr__(name): return lambda: None", "dynamic")]:
+            with self.subTest(init=init):
+                self.scan(**{"pkg/__init__.py": init, "pkg/f.py": "def g(): pass",
+                             "pkg/lib.py": "def f(): pass", "use.py": "from pkg import f\nf()\nf.g()"})
+                if target and target != "dynamic":
+                    self.expect("use.py", "f", "resolved", (target, "f", 1))
+                    node = next(n for n in self.report["nodes"] if n["id"] == "use.py")
+                    self.assertEqual(node["imports"][0]["target"], "pkg/__init__.py")
+                    self.assertEqual([c["target"] for c in node["calls"]],
+                                     [{"file": target, "symbol": "f"}, None])
+                if target:
+                    self.expect("use.py", "f.g", "unresolved")
+                else:
+                    self.expect("use.py", "f.g", "resolved", ("pkg/f.py", "g", 1))
+
+    def test_initializer_self_import_order(self):
+        package, child = "pkg/__init__.py", "pkg/f.py"
+        for source, target in [
+            ("def f(): pass\nfrom . import f\nf()", package),
+            ("from . import f\nf.g()", child),
+            ("from . import f\ndef f(): pass", child),
+            ("if flag:\n    def f(): pass\nfrom . import f", None),
+        ]:
+            with self.subTest(source=source):
+                self.scan(**{package: source, child: "def g(): pass"})
+                node = next(n for n in self.report["nodes"] if n["id"] == package)
+                edges = [(e["source"], e["target"]) for e in self.report["edges"]]
+                self.assertEqual(edges, [(package, child)] if target == child else [])
+                self.assertEqual(node["imports"][0]["target"], target)
+                if target == package:
+                    self.assertEqual(node["calls"][0]["target"], {"file": package, "symbol": "f"})
+                elif source.endswith("f.g()"):
+                    self.expect(package, "f.g", "resolved", (child, "g", 1))

@@ -136,6 +136,7 @@ def ref(): return leaf
 
     def test_paging(self):
         self.path.write_text("".join(f"def numbered{i}(): pass\n" for i in range(52)))
+        self.scan = self.post("scan", path=str(self.root))["scan"]
         first = self.post("symbols", q="numbered")
         second = self.post("symbols", q="numbered", offset=40)
         self.assertEqual([len(p["items"]) for p in (first, second)], [40, 12])
@@ -197,3 +198,56 @@ def ref(): return leaf
         self.post("path", 400, start=uid, end=None)
         self.post("scan", path=str(self.root))
         self.post("impact", 400, start=uid)
+
+    def test_lazy_change(self):
+        self.path.write_text("def newer(): pass")
+        self.post("symbols", 400)
+
+    def test_invalidated(self):
+        uid = self.uid("leaf")
+        self.path.write_text("def newer(): pass")
+        self.post("source", 400, file="pkg/code.py")
+        for route, opts in [("architecture", {}), ("symbols", {}), ("impact", dict(start=uid)),
+                            ("path", dict(start=uid, end=uid)), ("neighborhood", dict(id=uid))]:
+            with self.subTest(route=route):
+                self.post(route, 400, **opts)
+        self.scan = self.post("scan", path=str(self.root))["scan"]
+        self.uid("newer")
+
+    def test_expand_duplicates(self):
+        uid = self.uid("leaf")
+        self.post("neighborhood", 400, id=uid, expand=[uid]*41)
+
+    def test_bad_target(self):
+        for method in ("GET", "POST"):
+            self.assertEqual(self.server.request(method, "http://[", self.headers)[0], 400)
+
+    def test_icon(self):
+        self.assertIn(b'rel="icon"', self.server.request("GET", "/")[1])
+
+    def test_generator(self):
+        from repoatlas.graph import strongly_connected
+        self.assertEqual(strongly_connected(iter("ab"), [("a", "b"), ("b", "a")]), [["a", "b"]])
+
+    def test_inflight_invalidation(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        started, resume = Event(), Event()
+        query = Snapshot.query
+
+        def delayed(snapshot, route, data):
+            result = query(snapshot, route, data)
+            if route == "/api/architecture":
+                started.set()
+                resume.wait(10)
+            return result
+
+        with patch.object(Snapshot, "query", delayed), ThreadPoolExecutor(1) as pool:
+            pending = pool.submit(self.post, "architecture", 400)
+            try:
+                self.assertTrue(started.wait(10))
+                self.path.write_text("def newer(): pass")
+                self.post("source", 400, file="pkg/code.py")
+            finally:
+                resume.set()
+            pending.result()

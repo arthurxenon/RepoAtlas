@@ -1,4 +1,4 @@
-# Architecture impact · 0.2.0rc1
+# Architecture impact · 0.2.0rc2
 
 Open **Impact Analysis · Dependency Path** from either inspector.
 Select the start in the graph or explorer. For a path, search the endpoint
@@ -53,9 +53,10 @@ Use the [local session and scan ID](interactive-symbols.md#loopback-api).
 POST /api/impact takes scan and start. POST /api/path additionally requires
 end. POST /api/architecture takes only scan. Unknown options, invalid IDs,
 wrong types and stale generations return 400. The first indexed request
-builds projections lazily. Analytics reject a mismatch between readable
-source fingerprints from scan and index creation. Later edits require an
-explicit rescan. Source windows verify fingerprints again.
+builds projections lazily. A mismatch between readable source fingerprints
+at scan and index creation invalidates the scan for all endpoints. Source
+windows repeat this check for the requested file. Rescan after editing,
+since cached queries do not monitor the filesystem.
 
 Optional query fields match Python keyword arguments.
 

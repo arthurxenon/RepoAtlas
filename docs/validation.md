@@ -1,4 +1,37 @@
-# RepoAtlas 0.1.5 validation
+# RepoAtlas 0.2.0rc2 validation
+
+Local Windows x64 run with Python 3.14.7, Node 26.15.0, Chrome and Playwright
+1.66.1. The full suite passed 116 Python and 13 JavaScript tests. The isolated
+fallback run passed six tests and skipped one grammar-dependent test.
+Chrome exercised the file, symbol and impact views, including first selection
+and synthetic file graphs up to 3,000 files. An exhaustive comparison against
+mutual reachability passed for all 65,536 directed four-vertex graphs with loops.
+
+The regression suite checks declaration identity, package collisions, root
+imports, mixed forwarding, cached queries and concurrent invalidation.
+Remote CI, Linux, Python 3.10 and independent RC.2 review remain outstanding.
+
+## Reproduce RC.2
+
+~~~sh
+python -S -m unittest discover -s tests -p test_stability.py
+python -m pip install . build
+python -m unittest discover -s tests
+node --test tests/views.test.js
+python -m build
+python tools/check_dist.py
+# Optional with Playwright and Chrome installed
+python -m tools.browser . . tests/fixtures --synthetic
+python -m tools.browser_symbols .
+python -m tools.browser_impact .
+~~~
+
+Local wheel installation, doctor, scan and frontend checks passed.
+The distribution check compares package files in both archives with the
+checkout, installs the built wheel in a fresh temporary environment and runs
+dependency, doctor, scan and frontend resource checks outside the source tree.
+
+# Historical validation for 0.1.5 and beta.1
 
 Windows x64, CPython 3.14.7, Node 26.15, Git 2.56.1, Chrome via Playwright 1.66.1.
 Tree-sitter 0.27.0, JavaScript 0.25.0 and TypeScript 0.23.2.
@@ -10,7 +43,7 @@ Remote CI and Linux execution remain unverified. A pip dry run resolved Windows 
 Run these commands in a fresh activated environment from the checkout.
 
 ~~~sh
-python -m unittest discover -s tests -v
+python -S -m unittest discover -s tests -p test_stability.py
 python -m pip install . build
 python -m pip check
 repoatlas doctor

@@ -8,6 +8,7 @@ class Scope:
         self.id = f"{unit.path}#s{len(unit.scopes)}"
         unit.scopes.append(self)
         self.names = defaultdict(list)
+        self.members = defaultdict(list) if kind == "class" and not unit.python else self.names
         self.directives = {}
         self.mutable = set()
         self.changed_attributes = set()
@@ -24,7 +25,7 @@ class Scope:
             qualified=self.prefix + name, name=name, kind=kind, line=pos[0], column=pos[1],
             exports=[])
         if bind:
-            self.names[name].append(uid)
+            self.members[name].append(uid)
         if exported:
             public = exported if isinstance(exported, str) else name
             if (None, name) not in self.unit.exports[public]:
@@ -36,7 +37,7 @@ class Scope:
 
     def enclosing(self):
         scope = self.parent
-        while scope and scope.kind in ("class", "interface"):
+        while self.unit.python and scope and scope.kind in ("class", "interface"):
             scope = scope.parent
         return scope
 
@@ -82,7 +83,8 @@ class Unit:
                 if r.name and sources[dep.target].module.split(".")[-1] == r.name:
                     from ..languages.python import _absolute_module
                     source = sources[self.path]
-                    base = _absolute_module(r, source.module, self.path.endswith("__init__.py"))
+                    base = _absolute_module(r, source.module, self.path.endswith("__init__.py"),
+                                            "__init__.py" in sources)
                     if sources[dep.target].module != base:
                         self.modules.add(key)
             else:
@@ -152,11 +154,11 @@ class Index:
             uncertain |= weak
         return ids, uncertain
 
-    def bound(self, scope, name, rest, seen):
+    def bound(self, scope, name, rest, seen, *, member=False):
         if not scope or len(rest) > 64:
             return set(), True
         unit = scope.unit
-        bindings = scope.names.get(name, ())
+        bindings = (scope.members if member else scope.names).get(name, ())
         weak = len(bindings) != 1 or name in scope.mutable or scope.wildcard
         ids = set()
         for uid in bindings:
@@ -178,7 +180,7 @@ class Index:
             elif not rest:
                 ids.add(uid)
             elif unit.symbols[uid]["kind"] == "class":
-                found, _ = self.bound(unit.bodies.get(uid), rest[0], rest[1:], seen)
+                found, _ = self.bound(unit.bodies.get(uid), rest[0], rest[1:], seen, member=True)
                 ids.update(found)
                 weak = True
         return ids, weak
@@ -190,7 +192,7 @@ class Index:
         if not dynamic:
             if rest and base and base.receiver and head == base.receiver[0]:
                 if head not in base.mutable and len(base.names[head]) == 1:
-                    ids, _ = self.bound(base.receiver[1], rest[0], rest[1:], set())
+                    ids, _ = self.bound(base.receiver[1], rest[0], rest[1:], set(), member=True)
             elif head != "this":
                 ids, weak = self.bound(base, head, rest, set())
                 if base and name in base.changed_attributes:
