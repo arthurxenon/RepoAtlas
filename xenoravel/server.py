@@ -131,6 +131,9 @@ def serve_local(path, port=8765, max_files=3000, open_browser=True):
                                 raise ValueError("Sources changed. Analyze again.")
                             current["snapshot"] = built
                         snapshot = current["snapshot"]
+                        if snapshot.changed():
+                            current.clear()
+                            raise ValueError("Sources changed. Analyze again.")
                     try:
                         result = snapshot.query(route, request)
                     except (SourceChanged, OSError):

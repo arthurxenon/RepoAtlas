@@ -35,6 +35,7 @@ class SourceChanged(ValueError):
 class Snapshot:
     def __init__(self, root, limit):
         self.root = root
+        self.limit = limit
         self.hashes = {}
         if root.resolve(strict=True) != root:
             raise ValueError("Repository moved")
@@ -62,6 +63,14 @@ class Snapshot:
             self.rows.append(node)
             stack.extend((child, uid, level + 1) for child in reversed(graph._children[uid]))
         self.types = sorted({n["kind"] for n in self.rows})
+
+    def changed(self):
+        hashes = {}
+        try:
+            run_analysis(self.root, self.limit, BUILTINS, fingerprints=hashes)
+        except (OSError, ValueError):
+            return True
+        return hashes != self.hashes
 
     def query(self, route, data):
         if route == "/api/calls":

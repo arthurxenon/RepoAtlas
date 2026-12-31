@@ -283,15 +283,88 @@ def object_exports(obj, entries):
             entries.clear()
 
 
+UNKNOWN = object()
+INIT = ("init",)
+EXPORT_VALUES = ("function_expression", "generator_function", "arrow_function", "class")
+
+
+def unwrap(node):
+    while node is not None and node.type == "parenthesized_expression":
+        node = next((c for c in node.named_children if c.type != "comment"), None)
+    return node
+
+
 def commonjs_exports(unit):
-    # Defer until declarations in all scopes are known. Keep ESM entries separate.
-    # None means an alias may still point at the public object.
-    entries, star, attached = {}, None, True
+    # Track the current exports and module.exports references separately.
+    objects = {INIT: {"props": {}, "default": None, "star": None, "known": True}}
+    exports_ref, public_ref, assigned = INIT, INIT, {}
+
+    def bag(ref):
+        if ref is UNKNOWN:
+            return None
+        if ref not in objects:
+            objects[ref] = {"props": {}, "default": None, "star": None, "known": True}
+        return objects[ref]
+
+    def eval_value(node, scope):
+        node = unwrap(node)
+        if node is None:
+            return UNKNOWN
+        if node.type == "assignment_expression":
+            return assigned.get(pos(node), UNKNOWN)
+        if node.type == "identifier":
+            name = text(node)
+            if name == "exports" and not shadowed(scope, "exports"):
+                return exports_ref
+            if name == "module":
+                return UNKNOWN
+            ref = ("id", name)
+            current = bag(ref)
+            current["default"] = None, name
+            current["props"].clear()
+            current["star"] = None
+            return ref
+        if dotted(node) == "module.exports" and not shadowed(scope, "module"):
+            return public_ref
+        if node.type == "object":
+            ref = ("obj", pos(node))
+            current = bag(ref)
+            current["props"].clear()
+            current["default"] = current["star"] = None
+            current["known"] = True
+            object_exports(node, current["props"])
+            if current["props"] == {} and any(c.type != "comment" for c in node.named_children):
+                current["known"] = False
+            return ref
+        if node.type in EXPORT_VALUES:
+            ref = ("fn", pos(node))
+            current = bag(ref)
+            current["props"].clear()
+            current["star"] = None
+            current["known"] = True
+            if uid := unit.export_expressions.get(pos(node)):
+                # Named expressions bind their name only inside the function.
+                local = f"<export@{pos(node)}>"
+                unit.root.names[local].append(uid)
+                current["default"] = None, local
+            else:
+                current["default"] = None
+                current["known"] = False
+            return ref
+        if require_call(scope, node):
+            ref = ("star", pos(node))
+            current = bag(ref)
+            current["props"].clear()
+            current["default"] = pos(node), "default"
+            current["star"] = pos(node)
+            current["known"] = True
+            return ref
+        return UNKNOWN
+
     for scope, node, left, right in unit.export_writes:
-        if not left:
+        left = unwrap(left)
+        if left is None:
             continue
-        while left.type == "parenthesized_expression":
-            left = left.named_children[0]
         computed = left.type == "subscript_expression"
         spelling = dotted(field(left, "object") if computed else left)
         if not spelling:
@@ -304,59 +377,64 @@ def commonjs_exports(unit):
         # A nested function may run after any later top-level assignment.
         if scope.prefix:
             return
-        direct = (node.type == "assignment_expression" and node.parent.type == "expression_statement"
-                  and node.parent.parent.type == "program")
-        if base == "exports":
-            if not parts and not computed:
-                if direct and right.type in ("object", "function_expression", "arrow_function"):
-                    attached = False
-                else:
-                    attached = None
-                continue
-            if attached is False:
-                continue
-            if attached is None:
-                direct = False
-        elif parts:
-            parts = parts[1:]
-        elif not computed:
-            # Rebinding module itself removes the known public target.
-            return
-        if computed or not direct:
-            entries.clear()
-            star = None
-            if not parts and base == "module":
-                attached = None
+        parent = node.parent
+        while parent is not None and parent.type in ("assignment_expression", "parenthesized_expression"):
+            parent = parent.parent
+        direct = (node.type == "assignment_expression" and parent is not None
+                  and parent.type == "expression_statement" and parent.parent.type == "program")
+        right = unwrap(right)
+        if base == "module":
+            if parts:
+                parts = parts[1:]
+            elif not computed:
+                # Rebinding module itself removes the known public target.
+                return
+        if base == "exports" and not parts and not computed:
+            exports_ref = eval_value(right, scope) if direct else UNKNOWN
+            assigned[pos(node)] = exports_ref
             continue
-        if len(parts) > 1:
+        target = exports_ref if base == "exports" else public_ref
+        if computed or not direct or target is UNKNOWN or len(parts) > 1:
+            if target is not UNKNOWN and (current := bag(target)):
+                current["props"].clear()
+                current["star"] = None
+                current["known"] = False
+            if base == "module" and not parts:
+                public_ref = UNKNOWN
+            elif base == "exports" and target is UNKNOWN:
+                public_ref = UNKNOWN
+            assigned[pos(node)] = UNKNOWN
             continue
         if not parts:
-            entries.clear()
-            attached = False if right.type in ("object", "function_expression", "arrow_function",
-                                                "generator_function", "class") else None
-            star = None
-            if require_call(scope, right):
-                star = pos(right)
-                entries["default"] = star, "default"
-                continue
-            if right.type == "object":
-                object_exports(right, entries)
-                continue
-        public = property_name(parts[0]) if parts else "default"
-        entries.pop(public, None)
+            public_ref = eval_value(right, scope)
+            assigned[pos(node)] = public_ref
+            continue
+        current = bag(target)
+        public = property_name(parts[0])
+        current["props"].pop(public, None)
+        current["star"] = None
+        assigned[pos(node)] = UNKNOWN
+        if right is None:
+            continue
         if right.type == "identifier":
-            entries[public] = None, text(right)
-        elif right.type in ("function_expression", "generator_function", "arrow_function", "class"):
+            current["props"][public] = None, text(right)
+            assigned[pos(node)] = ("id", text(right))
+        elif right.type in EXPORT_VALUES:
             if uid := unit.export_expressions.get(pos(right)):
-                # Named expressions bind their name only inside the function.
                 local = f"<export@{pos(right)}>"
                 unit.root.names[local].append(uid)
-                entries[public] = None, local
-        elif star:
-            star = None
-    if star:
-        unit.stars.append(star)
-    for public, entry in entries.items():
+                current["props"][public] = None, local
+                assigned[pos(node)] = ("fn", pos(right))
+        elif current["known"] is False:
+            continue
+    published = bag(public_ref)
+    if not published or not published["known"]:
+        return
+    if published["star"]:
+        unit.stars.append(published["star"])
+    if published["default"]:
+        unit.exports["default"].append(published["default"])
+    for public, entry in published["props"].items():
         unit.exports[public].append(entry)
 
 
