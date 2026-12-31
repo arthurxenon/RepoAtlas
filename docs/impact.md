@@ -1,4 +1,4 @@
-# Architecture impact · 0.2.0
+# Architecture impact · introduced in 0.2.0
 
 Open **Impact Analysis · Dependency Path** from either inspector.
 Select the start in the graph or explorer. For a path, search the endpoint
@@ -30,14 +30,14 @@ visible. Export all JSON includes the full bounded response and query.
 ## Python
 
 ```python
-from repoatlas.analyzer import analyze_symbols
-from repoatlas.impact import Architecture
+from repotrellis.analyzer import analyze_symbols
+from repotrellis.impact import Architecture
 
 report = analyze_symbols(".")
 analysis = Architecture.from_report(report)
-impact = analysis.query("repoatlas/graph.py", graph="file")
-path = analysis.query("repoatlas/analyzer.py", graph="file",
-                      end="repoatlas/graph.py", depth=5, limit=3)
+impact = analysis.query("repotrellis/graph.py", graph="file")
+path = analysis.query("repotrellis/analyzer.py", graph="file",
+                      end="repotrellis/graph.py", depth=5, limit=3)
 for edge in analysis.resolved["calls"].edges[:1]:
     print(analysis.query(edge["source"], end=edge["target"]))
 print(analysis.diagnostics()["calls"]["fanIn"])

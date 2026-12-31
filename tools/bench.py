@@ -8,7 +8,7 @@ import time
 import tracemalloc
 from pathlib import Path
 
-from repoatlas.analyzer import analyze
+from repotrellis.analyzer import analyze
 
 
 def measure(root):

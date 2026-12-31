@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="RepoAtlas — understand the architecture behind your code" width="100%">
+  <img src="docs/assets/banner.svg" alt="RepoTrellis — understand the architecture behind your code" width="100%">
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.2.0-9be0c3?style=flat-square" alt="Version v0.2.0"></a>
-  <a href="https://github.com/arthurxenon/RepoAtlas/actions/workflows/ci.yml"><img src="https://github.com/arthurxenon/RepoAtlas/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.2.1.dev0-9be0c3?style=flat-square" alt="Development version v0.2.1.dev0"></a>
+  <a href="https://github.com/arthurxenon/RepoTrellis/actions/workflows/ci.yml"><img src="https://github.com/arthurxenon/RepoTrellis/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-81b7f4?style=flat-square" alt="Python 3.10 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-9be0c3?style=flat-square" alt="MIT license"></a>
 </p>
@@ -17,19 +17,119 @@
   <a href="docs/interactive-symbols.md">Interactive Symbol Graph</a> ·
   <a href="docs/symbols.md">Experimental symbol resolution</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
-  <a href="https://github.com/arthurxenon/RepoAtlas/releases">Downloads</a>
+  <a href="https://github.com/arthurxenon/RepoTrellis/releases">Downloads</a>
 </p>
 
 ## A map of your codebase
 
-RepoAtlas is a local repository architecture explorer that turns source files into navigable dependency graphs. Start with a high-level map of the repository, drill down into individual files, and inspect imports, symbols, coupling and circular dependencies without running the code being analyzed.
+**Formerly RepoAtlas.** RepoTrellis is the new name of this project. Earlier releases remain available under their original name; the unrelated PyPI package `repoatlas` is not this project.
+
+RepoTrellis is a local repository architecture explorer that turns source files into navigable dependency graphs. Start with a high-level map of the repository, drill down into individual files, and inspect imports, symbols, coupling and circular dependencies without running the code being analyzed.
 
 It is built for understanding unfamiliar repositories, reviewing AI-generated code and exploring the structure of growing projects. No accounts, API keys, cloud processing or telemetry are required to use the application.
 
 <p align="center">
-  <img src="docs/assets/repoatlas-demo.gif" alt="RepoAtlas demonstration: directory overview, file dependencies, symbol graph, upstream impact analysis, and exact source locations" width="100%">
-  <br><sub>RepoAtlas exploring its own source code. The animation shows a real scan, including potential impact chains and related tests. Intentionally invalid test fixtures are included in the repository.</sub>
+  <img src="docs/assets/repotrellis-demo.gif" alt="RepoTrellis demonstration: directory overview, file dependencies, symbol graph, upstream impact analysis, and exact source locations" width="100%">
+  <br><sub>RepoTrellis exploring its own source code. The animation shows a real scan, including potential impact chains and related tests. Intentionally invalid test fixtures are included in the repository.</sub>
 </p>
+
+## Quick start
+
+Requires **Python 3.10+**. Install in a virtual environment so the CLI and native language grammars use the same interpreter. Git is optional for analysis.
+
+### Install from source
+
+```sh
+git clone https://github.com/arthurxenon/RepoTrellis.git
+cd RepoTrellis
+python -m venv .venv
+```
+
+<details>
+<summary>Windows PowerShell</summary>
+
+```powershell
+.\.venv\Scripts\python -m pip install .
+.\.venv\Scripts\repotrellis doctor
+.\.venv\Scripts\repotrellis serve .
+```
+
+</details>
+
+<details>
+<summary>Linux / macOS</summary>
+
+```sh
+. .venv/bin/activate
+python -m pip install .
+repotrellis doctor
+repotrellis serve .
+```
+
+</details>
+
+The distribution, CLI and Python import all use `repotrellis`. The renamed package is not yet published to PyPI. To migrate from a GitHub-installed RepoAtlas release in an existing environment, uninstall the old `repoatlas-local` distribution first, or create a fresh virtual environment. Do not install the unrelated `repoatlas` package from PyPI. `pip` installs the native parser dependencies; the application itself performs no runtime package installation.
+
+### Install a locally built development wheel
+
+The renamed version is in development and is not yet published to PyPI. For a locally built wheel in `dist/`, run
+
+```sh
+python -m pip install --upgrade dist/repotrellis-0.2.1.dev0-py3-none-any.whl
+repotrellis --version
+repotrellis doctor
+repotrellis serve /path/to/your/project
+```
+
+To install the source distribution instead, use `python -m pip install --upgrade dist/repotrellis-0.2.1.dev0.tar.gz`.
+
+On Windows, pass a quoted directory path, for example `repotrellis serve ".\example"`.
+
+The browser opens the explorer at `http://127.0.0.1:8765`. Use Ctrl+C to stop the server. If the port is occupied, use `--port 0` to pick a free port.
+
+### Explore a repository
+
+After installation, run `repotrellis serve .`. Select a file or symbol and choose **Impact Analysis ·
+Dependency Path**. Inspect upstream callers, follow downstream imports, or
+export chains with source locations. See [limits and Python API](docs/impact.md).
+
+The server caches one scan and builds its symbol index on demand. There is no
+background file watcher. A mismatch during indexing or a changed source preview
+invalidates the scan for every query. Choose **Analyze** after editing files.
+Unobserved edits can leave cached results visible until the next scan.
+
+Python decorator expressions are indexed as written. A bare decorator is a
+read, and an explicit factory call is a call. Implicit application and returned
+wrappers are outside the call graph. Calls to decorated definitions remain
+candidates in the symbol index. Package attributes take precedence over matching
+submodules when statically known. Dynamic imports and execution order can leave
+targets unresolved.
+
+Export the index with `repotrellis symbols . -o symbols.json`
+or the call graph with `repotrellis calls . -o calls.json`.
+
+![Upstream impact analysis with a resolved transitive call chain](docs/assets/impact-rc.png)
+
+
+### CLI and Python API
+
+Generate a machine-readable architecture report without the UI:
+
+```sh
+repotrellis scan /path/to/project -o report.json
+repotrellis scan . --max-files 500
+repotrellis --help
+```
+
+Use the public Python API in your own tooling:
+
+```python
+from repotrellis.analyzer import analyze
+
+report = analyze("./my-project")
+print(report["stats"])
+print(report["cycles"])
+```
 
 ## Explore your architecture
 
@@ -79,102 +179,6 @@ It is built for understanding unfamiliar repositories, reviewing AI-generated co
 - **Filtering:** language, directory, tests, configuration files, type-only imports and cycles. Complete JSON reports remain intact when the visualization is filtered.
 - **Local workflow:** browser-based UI, CLI, Python API, saved local preferences and a diagnostic command for the installation environment.
 
-## Quick start
-
-After installation, run `repoatlas serve .`. Select a file or symbol and choose **Impact Analysis ·
-Dependency Path**. Inspect upstream callers, follow downstream imports, or
-export chains with source locations. See [limits and Python API](docs/impact.md).
-
-The server caches one scan and builds its symbol index on demand. There is no
-background file watcher. A mismatch during indexing or a changed source preview
-invalidates the scan for every query. Choose **Analyze** after editing files.
-Unobserved edits can leave cached results visible until the next scan.
-
-Python decorator expressions are indexed as written. A bare decorator is a
-read, and an explicit factory call is a call. Implicit application and returned
-wrappers are outside the call graph. Calls to decorated definitions remain
-candidates in the symbol index. Package attributes take precedence over matching
-submodules when statically known. Dynamic imports and execution order can leave
-targets unresolved.
-
-Export the index with `repoatlas symbols . -o symbols.json`
-or the call graph with `repoatlas calls . -o calls.json`.
-
-![Shortest candidate and fully resolved static route](docs/assets/impact-rc.png)
-
-
-Requires **Python 3.10+**. Install in a virtual environment so the CLI and native language grammars use the same interpreter. Git is optional for analysis.
-
-### Install from a release
-
-From the directory containing the wheel (for local builds, `dist/`), run
-
-```sh
-python -m pip install --upgrade repoatlas_local-0.2.0-py3-none-any.whl
-repoatlas --version
-repoatlas doctor
-repoatlas serve /path/to/your/project
-```
-
-To install the source distribution instead, use `python -m pip install --upgrade repoatlas_local-0.2.0.tar.gz`.
-
-On Windows, pass a quoted directory path, for example `repoatlas serve ".\example"`.
-
-The browser opens the explorer at `http://127.0.0.1:8765`. Use Ctrl+C to stop the server. If the port is occupied, use `--port 0` to pick a free port.
-
-### Install from source
-
-```sh
-git clone https://github.com/arthurxenon/RepoAtlas.git
-cd RepoAtlas
-python -m venv .venv
-```
-
-<details>
-<summary>Windows PowerShell</summary>
-
-```powershell
-.\.venv\Scripts\python -m pip install .
-.\.venv\Scripts\repoatlas doctor
-.\.venv\Scripts\repoatlas serve .
-```
-
-</details>
-
-<details>
-<summary>Linux / macOS</summary>
-
-```sh
-. .venv/bin/activate
-python -m pip install .
-repoatlas doctor
-repoatlas serve .
-```
-
-</details>
-
-The distribution is `repoatlas-local`, while the CLI and Python import are both `repoatlas`. The package is not published to PyPI. `pip` installs the native parser dependencies; the application itself performs no runtime package installation.
-
-### CLI and Python API
-
-Generate a machine-readable architecture report without the UI:
-
-```sh
-repoatlas scan /path/to/project -o report.json
-repoatlas scan . --max-files 500
-repoatlas --help
-```
-
-Use the public Python API in your own tooling:
-
-```python
-from repoatlas.analyzer import analyze
-
-report = analyze("./my-project")
-print(report["stats"])
-print(report["cycles"])
-```
-
 ## Language support
 
 | Capability | Python | JavaScript / TypeScript |
@@ -193,7 +197,7 @@ The experimental [symbol index](docs/symbols.md) and [call graph](docs/call-grap
 
 ## Local-first by design
 
-RepoAtlas reads source text rather than executing programs or importing their modules. Its HTTP server binds to IPv4 loopback only and uses a local session token with host/origin validation. The tool is designed for local use, not exposure as a public server. Reports contain absolute repository paths, and the browser can store recent paths and preferences locally — inspect exported data before sharing it.
+RepoTrellis reads source text rather than executing programs or importing their modules. Its HTTP server binds to IPv4 loopback only and uses a local session token with host/origin validation. The tool is designed for local use, not exposure as a public server. Reports contain absolute repository paths, and the browser can store recent paths and preferences locally — inspect exported data before sharing it.
 
 ## Documentation and development
 
@@ -234,7 +238,7 @@ python -m pip check
 
 ## Static analysis limitations
 
-RepoAtlas is an architecture exploration aid, not a compiler or a proof of correctness. Dynamic dispatch and computed imports are not fully resolved; results are approximate. A structural cycle or high degree alone is not evidence of a bug. Source files, directory exclusions, supported configuration cases and the visualization cap are documented in the [user guide](docs/user-guide.md).
+RepoTrellis is an architecture exploration aid, not a compiler or a proof of correctness. Dynamic dispatch and computed imports are not fully resolved; results are approximate. A structural cycle or high degree alone is not evidence of a bug. Source files, directory exclusions, supported configuration cases and the visualization cap are documented in the [user guide](docs/user-guide.md).
 
 Python absolute self-imports can select the wrong target when a package attribute shares a name with a submodule. See the [example and review guidance](docs/symbols.md#absolute-self-imports).
 

@@ -1,13 +1,13 @@
-# RepoAtlas user guide
+# RepoTrellis user guide
 
 See [Architecture impact](impact.md) for file and symbol paths, upstream exposure, exports and diagnostic limits.
 
 Select a file and choose **Explore symbols** or open
 **Symbol Graph** in the visualization toolbar. See the [interactive guide and API](interactive-symbols.md).
 
-RepoAtlas is a local architecture explorer for source repositories. It builds a navigable map of internal dependencies, highlights circular dependency groups, and exposes file-level symbols and statically resolved Python calls. It is designed for code review and for understanding unfamiliar or AI-generated codebases.
+RepoTrellis is a local architecture explorer for source repositories. It builds a navigable map of internal dependencies, highlights circular dependency groups, and exposes file-level symbols and experimental static call resolution for Python, JavaScript and TypeScript. It is designed for code review and for understanding unfamiliar or AI-generated codebases.
 
-**0.2.0** · Python 3.10+ · Windows / Linux / macOS · native Tree-sitter grammars
+**0.2.1.dev0 (development; formerly RepoAtlas)** · Python 3.10+ · Windows / Linux / macOS · native Tree-sitter grammars
 
 For a quick review, select a repository and click **Analyze**. Select a file,
 then open **Impact Analysis**. Check **Include type-only** before running.
@@ -18,10 +18,10 @@ Use **Files** to return and **Analyze** after edits.
 
 ## Quick start
 
-To install a distribution in an active virtual environment, run
-`python -m pip install --upgrade repoatlas_local-0.2.0-py3-none-any.whl`
-or `python -m pip install --upgrade repoatlas_local-0.2.0.tar.gz` from the
-directory containing the archive. Check `repoatlas --version` and `repoatlas doctor`.
+To install a locally built development distribution in an active virtual environment (not a PyPI release), run
+`python -m pip install --upgrade repotrellis-0.2.1.dev0-py3-none-any.whl`
+or `python -m pip install --upgrade repotrellis-0.2.1.dev0.tar.gz` from the
+directory containing the archive. Check `repotrellis --version` and `repotrellis doctor`.
 
 For the source instructions below, run from the extracted project directory. Use a virtual environment to keep the CLI and grammars on the same interpreter.
 
@@ -30,8 +30,8 @@ For the source instructions below, run from the extracted project directory. Use
 ```powershell
 py -3 -m venv .venv
 .\.venv\Scripts\python -m pip install .
-.\.venv\Scripts\repoatlas doctor
-.\.venv\Scripts\repoatlas serve .
+.\.venv\Scripts\repotrellis doctor
+.\.venv\Scripts\repotrellis serve .
 ```
 
 ### Linux
@@ -40,8 +40,8 @@ py -3 -m venv .venv
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-repoatlas doctor
-repoatlas serve /path/to/project
+repotrellis doctor
+repotrellis serve /path/to/project
 ```
 
 Installation requests the native grammars by default. The legacy `.[syntax]` spelling still works. Python uses the standard AST. The application never installs packages at runtime. Git is optional for analysis. Doctor returns 1 for missing checks and tests JS, JSX, TS and TSX with real snippets. If running directly from source without grammars, check the lexical warning in Diagnostics or stderr, then repeat the pip command using the same interpreter. Neither .deps nor PYTHONPATH is needed.
@@ -51,15 +51,15 @@ The browser opens the local dashboard on `http://127.0.0.1:8765`. If it does not
 ### CLI and Python API
 
 ```sh
-python -m repoatlas scan /path/to/project -o report.json
-python -m repoatlas scan . --max-files 500
-python -m repoatlas symbols . -o symbols.json
-python -m repoatlas calls . -o calls.json
-python -m repoatlas --help
+python -m repotrellis scan /path/to/project -o report.json
+python -m repotrellis scan . --max-files 500
+python -m repotrellis symbols . -o symbols.json
+python -m repotrellis calls . -o calls.json
+python -m repotrellis --help
 ```
 
 ```python
-from repoatlas.analyzer import analyze
+from repotrellis.analyzer import analyze
 
 report = analyze("./my-project")
 print(report["stats"])
@@ -70,10 +70,10 @@ Editable installation for development:
 
 ```sh
 python -m pip install -e .
-repoatlas serve .
+repotrellis serve .
 ```
 
-The distribution name is `repoatlas-local`; the CLI and import name are `repoatlas`. This project has not been published to PyPI.
+The distribution, CLI and import name are all `repotrellis`. The renamed project has not been published to PyPI. Historical v0.2.0 and earlier releases use the former `repoatlas-local` distribution and `repoatlas` command/import. Do not install the unrelated PyPI package named `repoatlas`.
 
 ## Explore the architecture
 
@@ -109,13 +109,13 @@ The distribution name is `repoatlas-local`; the CLI and import name are `repoatl
 | Legacy file-report call heuristics (`scan` / `analyze()`) | Best-effort named calls, selected import aliases and self/cls methods | Not available |
 | Experimental symbol-level call resolution and graph | Best-effort lexical and cross-file calls | Best-effort lexical and cross-file calls (Tree-sitter required) |
 
-The Symbol Graph UI, `repoatlas symbols` and `repoatlas calls` use the experimental [symbol index](symbols.md) and [call graph](call-graph.md). They resolve supported local bindings and common ES imports, aliases and exports across files, while reporting uncertain targets as candidates and missing targets as unresolved. JavaScript and TypeScript require a usable Tree-sitter syntax tree for this index; files parsed via the lexical fallback are skipped. The ordinary file-level `scan`/`analyze()` report remains separate, and its resolved call count reflects only the legacy Python heuristics. Dynamic dispatch, complex calls and compiler-driven type resolution remain incomplete.
+The Symbol Graph UI, `repotrellis symbols` and `repotrellis calls` use the experimental [symbol index](symbols.md) and [call graph](call-graph.md). They resolve supported local bindings and common ES imports, aliases and exports across files, while reporting uncertain targets as candidates and missing targets as unresolved. JavaScript and TypeScript require a usable Tree-sitter syntax tree for this index; files parsed via the lexical fallback are skipped. The ordinary file-level `scan`/`analyze()` report remains separate, and its resolved call count reflects only the legacy Python heuristics. Dynamic dispatch, complex calls and compiler-driven type resolution remain incomplete.
 
 The Python analyzer recognizes regular packages, common `src/` layouts and simple namespace paths. JavaScript/TypeScript resolution supports relative specifiers, common source extensions, `index` modules and literal static/dynamic imports and CommonJS `require`. TypeScript `import type` / `export type` edges are marked `type_only` and kept in the report. A mixed import such as `import { type User, load }` is treated as a runtime dependency. The analyzer computes strongly connected components separately with and without type-only edges. No language server, runtime imports, compiler or type inference is used.
 
 ### JSON report (schema_version 1)
 
-The CLI, Python `analyze()`, local scan endpoint and browser export share one report. `version` identifies RepoAtlas. Paths in `nodes[].id`, `edges[].source` and `edges[].target` are relative to `root`.
+The CLI, Python `analyze()`, local scan endpoint and browser export share one report. `version` identifies RepoTrellis. Paths in `nodes[].id`, `edges[].source` and `edges[].target` are relative to `root`.
 
 Each node adds `parser` and `imports` (including unresolved records with a null target). Tree-sitter ranges on imports and symbols use one-based lines and UTF-8 byte columns with exclusive ends. They cover declarations or calls, including the expression itself for arrows. Syntax diagnostics can accompany partial results. The lexical engine lacks reliable ranges, full declarations and syntax diagnostics.
 
@@ -139,10 +139,10 @@ Git-aware scans use `git ls-files` to honor ignore rules for untracked files; wi
 
 ## Privacy and architecture
 
-RepoAtlas reads source text without executing it or importing project modules. There is no telemetry, external frontend CDN, API key, or cloud dependency. The server binds to IPv4 loopback only and protects scan requests with a per-session token and host/origin validation. It is intended for local use, not exposure through a public reverse proxy.
+RepoTrellis reads source text without executing it or importing project modules. There is no telemetry, external frontend CDN, API key, or cloud dependency. The server binds to IPv4 loopback only and protects scan requests with a per-session token and host/origin validation. It is intended for local use, not exposure through a public reverse proxy.
 
 ```text
-repoatlas/
+repotrellis/
   analyzer.py       Public analyze() and scan orchestration
   files.py          Discovery, size limits and file roles
   ir.py             Typed syntax and resolution records
@@ -175,7 +175,7 @@ node --test tests/views.test.js
 python -m pip install build
 python -m build
 python -m pip check
-python -m repoatlas scan . -o self-report.json
+python -m repotrellis scan . -o self-report.json
 ```
 
 ### Roadmap

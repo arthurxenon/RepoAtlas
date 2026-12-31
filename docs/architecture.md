@@ -1,4 +1,4 @@
-# RepoAtlas analysis pipeline
+# RepoTrellis analysis pipeline
 
 ## Decisions
 
@@ -11,7 +11,7 @@ SCC algorithm twice. Serialize schema 1 at the boundary.
 
 ## Flow and ownership
 
-1. CLI and HTTP both call `repoatlas.analyzer.analyze(root, max_files=3000)`.
+1. CLI and HTTP both call `repotrellis.analyzer.analyze(root, max_files=3000)`.
    The facade composes built-ins. Internal `run_analysis` accepts an explicit
    tuple of engines, so tests can add one without global registration.
 2. `files.discover` uses the registered suffixes and Git or the filesystem walk.

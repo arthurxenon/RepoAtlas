@@ -6,9 +6,9 @@ import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
-from repoatlas.symbol_api import Snapshot
-from repoatlas.analyzer import analyze, analyze_symbols
-from repoatlas.impact import Architecture
+from repotrellis.symbol_api import Snapshot
+from repotrellis.analyzer import analyze, analyze_symbols
+from repotrellis.impact import Architecture
 
 
 def measure(label, analysis, **kwargs):

@@ -5,13 +5,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from repoatlas import __version__, analyzer
-from repoatlas.graph import build_graph, strongly_connected
-from repoatlas.ir import (Call, Dependency, ImportRef, Missing, Resolution,
+from repotrellis import __version__, analyzer
+from repotrellis.graph import build_graph, strongly_connected
+from repotrellis.ir import (Call, Dependency, ImportRef, Missing, Resolution,
                           SourceFile, Symbol, Syntax, Target)
-from repoatlas.languages import Analyzer, registry
-from repoatlas.languages.javascript import JAVASCRIPT, TYPESCRIPT
-from repoatlas.languages.python import PYTHON
+from repotrellis.languages import Analyzer, registry
+from repotrellis.languages.javascript import JAVASCRIPT, TYPESCRIPT
+from repotrellis.languages.python import PYTHON
 
 
 def parse_links(source, path):

@@ -14,10 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def check():
     sys.path.insert(0, str(ROOT))
-    from repoatlas import __version__
-    stem = ROOT / "dist" / ("repoatlas_local-" + __version__)
+    from repotrellis import __version__
+    stem = ROOT / "dist" / ("repotrellis-" + __version__)
     wheel = Path(str(stem) + "-py3-none-any.whl")
-    expected = {p.relative_to(ROOT).as_posix() for p in (ROOT / "repoatlas").rglob("*")
+    expected = {p.relative_to(ROOT).as_posix() for p in (ROOT / "repotrellis").rglob("*")
                 if p.suffix in {".py", ".html", ".css", ".js"}}
     with zipfile.ZipFile(wheel) as binary, tarfile.open(str(stem) + ".tar.gz") as source:
         assert binary.testzip() is None
@@ -30,7 +30,7 @@ def check():
         venv.create(work / "env", with_pip=True)
         scripts = work / "env" / ("Scripts" if os.name == "nt" else "bin")
         python = scripts / ("python.exe" if os.name == "nt" else "python")
-        cli = scripts / ("repoatlas.exe" if os.name == "nt" else "repoatlas")
+        cli = scripts / ("repotrellis.exe" if os.name == "nt" else "repotrellis")
 
         def run(*args):
             subprocess.run(args, cwd=work, check=True, env={k: v for k, v in os.environ.items()
@@ -43,7 +43,7 @@ def check():
         report = json.loads((work / "scan.json").read_text(encoding="utf8"))
         assert report["version"] == __version__ and report["edges"]
         run(python, "-I", "-c", "from importlib.resources import files; "
-            "assert all(files('repoatlas').joinpath(p).read_bytes() for p in " +
+            "assert all(files('repotrellis').joinpath(p).read_bytes() for p in " +
             repr(sorted(n.split("/", 1)[1] for n in expected if "/web/" in n)) + ")")
         run(python, "-I", "-m", "unittest", "discover", "-s", ROOT / "tests")
         print("Verified", wheel.name, "and sdist")

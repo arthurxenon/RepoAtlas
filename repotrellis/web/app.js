@@ -46,16 +46,16 @@ function nodeInCycle(node) {
 
 const controls=['file-search','language','directory','cycles-only','hide-tests','hide-config',
   'hide-type-only','groups','sort','direction','hops','depth','neighbors'];
-const storageKey='repoatlas.v1';
+const storageKey='repotrellis.v1';
 let recent=[], settings={}, manualDepth=false;
 try {
-  const saved=JSON.parse(localStorage.getItem(storageKey));
+  const saved=JSON.parse(localStorage.getItem(storageKey) ?? localStorage.getItem('repoatlas.v1'));
   if(Array.isArray(saved?.recent)) recent=saved.recent.filter(v=>typeof v==='string').slice(0,10);
   if(saved?.settings && typeof saved.settings==='object') settings=saved.settings;
 } catch {}
 function persist(){
   $('recent').replaceChildren(...recent.map(path=>new Option(path,path)));
-  try {localStorage.setItem(storageKey,JSON.stringify({recent,settings}));}
+  try {localStorage.setItem(storageKey,JSON.stringify({recent,settings}));localStorage.removeItem('repoatlas.v1');}
   catch { $('clear-history').title='Browser storage unavailable. Session only.'; }
 }
 function saveSettings(){
@@ -137,7 +137,7 @@ async function scan() {
   const timer=setInterval(()=>status('Analyzing '+path+' · '+Math.floor((Date.now()-started)/1000)+' s elapsed'),1000);
   status('Scanning source files and resolving dependencies…');
   try {
-    const response = await fetch('/api/scan', {method:'POST', headers:{'Content-Type':'application/json','X-RepoAtlas-Token':config.token}, body:JSON.stringify({path})});
+    const response = await fetch('/api/scan', {method:'POST', headers:{'Content-Type':'application/json','X-RepoTrellis-Token':config.token}, body:JSON.stringify({path})});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Analysis failed');
     const {scan: scanId, ...fileReport} = data;
@@ -633,4 +633,4 @@ $('labels-toggle').addEventListener('click',()=>{showLabels=!showLabels;saveSett
 $('clear-selection').addEventListener('click',()=>{selectedGroup=null;selection=null;if(mode==='focus')mode='all';renderList();renderInspector();rebuildGraph();});
 $('fit-button').addEventListener('click',fit);$('zoom-in').addEventListener('click',()=>zoom(1.25));$('zoom-out').addEventListener('click',()=>zoom(.8));
 $('diagnostic-button').addEventListener('click',()=>{$('diagnostics').showModal();});$('close-diagnostics').addEventListener('click',()=>{$('diagnostics').close();});
-$('export-button').addEventListener('click',()=>{if(!report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`${report.name}-repoatlas.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+$('export-button').addEventListener('click',()=>{if(!report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`${report.name}-repotrellis.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});

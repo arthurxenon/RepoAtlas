@@ -2,9 +2,9 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from repoatlas.calls import Projection
-from repoatlas.impact import Architecture
-from repoatlas.symbol_api import Snapshot
+from repotrellis.calls import Projection
+from repotrellis.impact import Architecture
+from repotrellis.symbol_api import Snapshot
 
 
 class ImpactTests(unittest.TestCase):

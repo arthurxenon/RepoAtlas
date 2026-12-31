@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from repoatlas.analyzer import analyze, strongly_connected
+from repotrellis.analyzer import analyze, strongly_connected
 
 
 class AnalyzerTests(unittest.TestCase):
@@ -78,7 +78,7 @@ class AnalyzerTests(unittest.TestCase):
 
     def test_cli_json(self):
         self.write('main.py','print(1)\n')
-        output=subprocess.check_output([sys.executable,'-m','repoatlas','scan',str(self.root)],text=True)
+        output=subprocess.check_output([sys.executable,'-m','repotrellis','scan',str(self.root)],text=True)
         self.assertEqual(json.loads(output)['stats']['files'],1)
 
     def test_iterative_graph_large_cycle(self):

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" role="img" aria-labelledby="title description">
-  <title id="title">RepoAtlas</title><desc id="description">Understand the architecture behind your code. Local repository architecture explorer.</desc>
+  <title id="title">RepoTrellis</title><desc id="description">Understand the architecture behind your code. Local repository architecture explorer.</desc>
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111a18"/><stop offset="1" stop-color="#14191f"/></linearGradient>
     <radialGradient id="glow"><stop stop-color="#396b57" stop-opacity=".3"/><stop offset="1" stop-color="#396b57" stop-opacity="0"/></radialGradient>
@@ -19,7 +19,7 @@
         <g fill="#9be0c3" stroke="none"><circle cx="64" cy="26" r="7"/><circle cx="29" cy="48" r="7"/><circle cx="99" cy="48" r="7"/><circle cx="29" cy="81" r="7"/><circle cx="99" cy="81" r="7"/><circle cx="64" cy="103" r="7"/><circle cx="64" cy="65" r="9.5" fill="#d2f5e7"/></g>
       </g>
     </g>
-    <text x="64" y="218" font-family="Segoe UI,Arial,sans-serif" font-size="75" letter-spacing="-3" font-weight="700" fill="#eef2f4">Repo<tspan fill="#9be0c3">Atlas</tspan></text>
+    <text x="64" y="218" font-family="Segoe UI,Arial,sans-serif" font-size="75" letter-spacing="-3" font-weight="700" fill="#eef2f4">Repo<tspan fill="#9be0c3">Trellis</tspan></text>
     <text x="68" y="273" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="600" fill="#d9e4e2">Understand the architecture</text>
     <text x="68" y="312" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="600" fill="#d9e4e2">behind your code.</text>
     <path d="M68 356H544" stroke="#344842"/>

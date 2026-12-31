@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from repoatlas.analyzer import analyze
+from repotrellis.analyzer import analyze
 
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -83,7 +83,7 @@ class FixtureTests(unittest.TestCase):
         root = FIXTURES / "ts"
         expected = analyze(root)
         self.assertEqual(expected["schema_version"], 1)
-        command = [sys.executable, "-m", "repoatlas", "scan", str(root)]
+        command = [sys.executable, "-m", "repotrellis", "scan", str(root)]
         self.assertEqual(json.loads(subprocess.check_output(command)), expected)
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp, "report.json")

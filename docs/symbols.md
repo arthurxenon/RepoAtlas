@@ -1,4 +1,4 @@
-# Symbol resolution in 0.2.0
+# Symbol resolution (introduced in 0.2.0)
 
 For the development UI and snapshot API see [Interactive Symbol Graph](interactive-symbols.md).
 
@@ -7,7 +7,7 @@ The experimental Python entry point runs locally. It reads source without import
 ```python
 import json
 from pathlib import Path
-from repoatlas.analyzer import analyze_symbols
+from repotrellis.analyzer import analyze_symbols
 
 report = analyze_symbols(".", max_files=3000)
 index = report["symbol_index"]
@@ -19,7 +19,7 @@ The ordinary `analyze(root, max_files)`, CLI and HTTP endpoints keep schema 1 an
 ## Pipeline
 
 1. Existing discovery, decoding and parsers produce the file IR. In experimental mode the parser also hands off the same AST or Tree-sitter tree.
-2. The language collectors in `repoatlas/symbols` register declarations in per-file tables keyed by ID.
+2. The language collectors in `repotrellis/symbols` register declarations in per-file tables keyed by ID.
 3. During this walk each scope maps local spellings to lists of IDs. The collectors buffer syntax-only reference records alongside declarations so that the tree can be released immediately.
 4. The existing file resolvers supply import destinations. Python matches statement and alias metadata. JS/TS matches source positions and rejects ambiguous file choices. Each unit links its exports and applies deferred writes and scope directives.
 5. The buffered references now have complete enclosing tables, including later bindings. Reads, calls, construction, inheritance and selected writes remain distinct.

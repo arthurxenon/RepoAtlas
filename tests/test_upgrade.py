@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from repoatlas.analyzer import analyze
-from repoatlas.languages.javascript import parse
+from repotrellis.analyzer import analyze
+from repotrellis.languages.javascript import parse
 
 TREE = parse("", "empty.ts").parser == "tree-sitter"
 
@@ -47,7 +47,7 @@ class Upgrade(unittest.TestCase):
 
     def test_fallback(self):
         self.write("main.jsx", "import './x'")
-        with patch("repoatlas.languages.trees.parse_tree", side_effect=ImportError):
+        with patch("repotrellis.languages.trees.parse_tree", side_effect=ImportError):
             data = analyze(self.root)
         self.assertEqual(data["nodes"][0]["parser"], "lexical")
         self.assertTrue(any("Lexical" in d["message"] for d in data["diagnostics"]))

@@ -8,6 +8,8 @@ dist/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+*.repotrellis.json
+*-repotrellis.json
 *.repoatlas.json
 *-repoatlas.json
 .DS_Store

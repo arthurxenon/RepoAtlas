@@ -1,4 +1,6 @@
-# RepoAtlas 0.2.0 validation
+# RepoAtlas 0.2.0 validation (historical)
+
+This report records the pre-rename release of RepoTrellis. The commands and measurements below intentionally refer to the historical RepoAtlas package.
 
 The release maintainer reported that RC.2 passed independent checks and GitHub
 Actions on Windows and Ubuntu with Python 3.10 and 3.14. These results apply

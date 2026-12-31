@@ -1,4 +1,4 @@
-"""Command-line interface for RepoAtlas."""
+"""Command-line interface for RepoTrellis."""
 
 import argparse
 import json
@@ -10,7 +10,7 @@ from .analyzer import analyze
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="repoatlas", description="Explore your repository's architecture locally.")
+    parser = argparse.ArgumentParser(prog="repotrellis", description="Explore your repository's architecture locally.")
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor", help="Check interpreter, Git and parser grammars")
@@ -55,9 +55,9 @@ def main(argv=None):
 
             serve_local(args.path, args.port, args.max_files, not args.no_browser)
     except (OSError, ValueError) as exc:
-        parser.exit(1, f"RepoAtlas: {exc}\n")
+        parser.exit(1, f"RepoTrellis: {exc}\n")
     except KeyboardInterrupt:
-        print("\nStopped RepoAtlas.", file=sys.stderr)
+        print("\nStopped RepoTrellis.", file=sys.stderr)
     return 0
 
 

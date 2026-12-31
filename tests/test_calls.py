@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from repoatlas.__main__ import main
-from repoatlas.calls import analyze_calls
+from repotrellis.__main__ import main
+from repotrellis.calls import analyze_calls
 
 
 class CallTests(unittest.TestCase):

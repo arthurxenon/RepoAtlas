@@ -6,7 +6,10 @@ from time import perf_counter
 import tracemalloc
 import sys
 
-from repoatlas.analyzer import analyze
+if "--baseline" in sys.argv:
+    from repoatlas.analyzer import analyze  # historical v0.1.5 baseline
+else:
+    from repotrellis.analyzer import analyze
 
 
 def measure(root, scan):
@@ -35,7 +38,7 @@ if __name__ == "__main__":
             generate(root, count)
             scans = [analyze]
             if "--baseline" not in sys.argv:
-                from repoatlas.analyzer import analyze_symbols
+                from repotrellis.analyzer import analyze_symbols
                 scans.append(analyze_symbols)
             for scan in scans:
                 measure(root, scan)

@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from repoatlas.analyzer import analyze, analyze_symbols
+from repotrellis.analyzer import analyze, analyze_symbols
 
 
 class SymbolTests(unittest.TestCase):

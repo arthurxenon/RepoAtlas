@@ -4,9 +4,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from repoatlas import files
-from repoatlas.analyzer import analyze
-from repoatlas.languages.javascript import lexical, parse
+from repotrellis import files
+from repotrellis.analyzer import analyze
+from repotrellis.languages.javascript import lexical, parse
 
 
 class Stability(unittest.TestCase):
@@ -39,11 +39,11 @@ class Stability(unittest.TestCase):
     def test_incompatible_grammar(self):
         self.write("a.ts", "import './b'")
         self.write("b.ts", "")
-        with patch("repoatlas.languages.trees.parse_tree", side_effect=TypeError("ABI mismatch")):
+        with patch("repotrellis.languages.trees.parse_tree", side_effect=TypeError("ABI mismatch")):
             report = analyze(self.root)
         self.assertEqual(len(report["edges"]), 1)
         warning, = report["diagnostics"]
-        for value in ("ABI mismatch", "repoatlas doctor", "pip install"):
+        for value in ("ABI mismatch", "repotrellis doctor", "pip install"):
             self.assertIn(value, warning["message"])
 
     def test_lexical(self):
