@@ -27,8 +27,8 @@ RepoAtlas is a local repository architecture explorer that turns source files in
 It is built for understanding unfamiliar repositories, reviewing AI-generated code and exploring the structure of growing projects. No accounts, API keys, cloud processing or telemetry are required to use the application.
 
 <p align="center">
-  <img src="docs/assets/focus.png" alt="RepoAtlas Focus view showing the analyzer module, its incoming and outgoing dependencies, and file inspector" width="100%">
-  <br><sub>RepoAtlas exploring its own source code. Tests and configuration files are hidden in the view; the summary describes the complete scan, including intentionally invalid test fixtures.</sub>
+  <img src="docs/assets/repoatlas-demo.gif" alt="RepoAtlas demonstration: directory overview, file dependencies, symbol graph, upstream impact analysis, and exact source locations" width="100%">
+  <br><sub>RepoAtlas exploring its own source code. The animation shows a real scan, including potential impact chains and related tests. Intentionally invalid test fixtures are included in the repository.</sub>
 </p>
 
 ## Explore your architecture
