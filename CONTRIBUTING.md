@@ -15,7 +15,7 @@ xenoravel doctor
 
 On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1`.
 
-The package is not published to PyPI. Use a checkout or a locally built wheel.
+Until 0.2.1 is published to PyPI, use a checkout, a GitHub Releases wheel, or a locally built archive. Do not install the unrelated PyPI package named `repoatlas`.
 
 ## Tests
 

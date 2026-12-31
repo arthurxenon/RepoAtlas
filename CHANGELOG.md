@@ -1,17 +1,20 @@
 # Changelog
 
-## 0.2.1 (in development)
+## 0.2.1
 
-- RepoAtlas is now Xenoravel. The Python distribution, import package and command are all named `xenoravel`.
-- Existing RepoAtlas releases and historical validation remain available; schema version 1, graph semantics and JSON field names are unchanged.
-- The local HTTP token header is now `X-Xenoravel-Token`. Previous headers remain accepted for migration. Browser preferences are retained.
-- Updated the README, user guide, screenshots, demo, packaging checks and test tooling for the new name.
-- The dashboard now reports call-index resolved, candidate and unresolved counts. Until the index is built it shows that state instead of a misleading zero. Schema 1 `stats.resolved_calls` remains the legacy Python heuristic.
+### Changes since 0.2.0
+
+- RepoAtlas is now Xenoravel. The Python distribution, import package and command are all named `xenoravel`. Historical RepoAtlas releases remain available under their original name. Schema version 1, graph semantics and JSON field names are unchanged.
+- The local HTTP token header is now `X-Xenoravel-Token`. Previous `X-RepoAtlas-Token` and `X-RepoTrellis-Token` headers remain accepted for migration. Browser preferences are retained.
+- Updated the README, user guide, screenshots, demo, packaging checks and test tooling for the new name. Installation instructions cover a future PyPI release, GitHub Releases wheels and a local checkout.
+- First-run call statistics now come from the symbol index: resolved, candidate and unresolved counts. Until the index is built the dashboard shows that state instead of a misleading zero. Schema 1 `stats.resolved_calls` remains the legacy Python heuristic.
 - Symbol Graph opens a selected file on recommended functions, classes and methods, ranked by resolved links. Files without those declarations show an empty recommended list. All declaration kinds remain available.
 - Impact Analysis distinguishes an empty resolved search from candidate-only links and offers to include candidates without enabling them automatically.
-- CommonJS resolution now handles `require('.')`, `require('..')`, directory indexes, `package.json` `main`, and supported `module.exports` / `exports.name` / destructured `require` bindings. Dynamic and computed cases stay unresolved.
-- Added contributing notes and GitHub issue templates. Installation instructions are at the start of the README.
-- This is a development candidate, not a published release. The renamed distribution has not been published to PyPI. Version remains `0.2.1.dev0`.
+- CommonJS resolution handles `require('.')`, `require('..')`, directory indexes, `package.json` `main`, and supported `module.exports` / `exports.name` / destructured `require` bindings. JavaScript `require` prefers a `.js` file over a TypeScript sibling. Replaced or shadowed `require` loaders, detached `exports`, and uncertain public objects stay unresolved. Simple alias exports such as `module.exports = exports` remain supported. Dynamic and computed cases stay unresolved.
+- Changing, creating or removing `package.json` or `tsconfig.json` invalidates a scan, including after the symbol index is built, and asks for Analyze again.
+- Added contributing notes and GitHub issue templates.
+
+This changelog describes the 0.2.1 source tree. It does not claim that the distribution has already been published to PyPI or that a GitHub Release has been created.
 
 ## 0.2.0
 

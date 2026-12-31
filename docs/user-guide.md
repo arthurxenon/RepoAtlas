@@ -7,7 +7,7 @@ Select a file and choose **Explore symbols** or open
 
 Xenoravel is a local architecture explorer for source repositories. It builds a navigable map of internal dependencies, highlights circular dependency groups, and exposes file-level symbols and experimental static call resolution for Python, JavaScript and TypeScript. It is designed for code review and for understanding unfamiliar or AI-generated codebases.
 
-**0.2.1.dev0 (development; formerly RepoAtlas)** · Python 3.10+ · Windows / Linux / macOS · native Tree-sitter grammars
+**0.2.1 (formerly RepoAtlas)** · Python 3.10+ · Windows / Linux / macOS · native Tree-sitter grammars
 
 For a quick review, select a repository and click **Analyze**. Select a file,
 then open **Impact Analysis**. Check **Include type-only** before running.
@@ -18,9 +18,11 @@ Use **Files** to return and **Analyze** after edits.
 
 ## Quick start
 
-To install a locally built development distribution in an active virtual environment (not a PyPI release), run
-`python -m pip install --upgrade xenoravel-0.2.1.dev0-py3-none-any.whl`
-or `python -m pip install --upgrade xenoravel-0.2.1.dev0.tar.gz` from the
+After `xenoravel` 0.2.1 is published to PyPI, install it with `python -m pip install xenoravel`. This guide does not claim that the package is already published.
+
+To install a GitHub Releases wheel or a locally built archive in an active virtual environment, run
+`python -m pip install --upgrade xenoravel-0.2.1-py3-none-any.whl`
+or `python -m pip install --upgrade xenoravel-0.2.1.tar.gz` from the
 directory containing the archive. Check `xenoravel --version` and `xenoravel doctor`.
 
 For the source instructions below, run from the extracted project directory. Use a virtual environment to keep the CLI and grammars on the same interpreter.
@@ -73,7 +75,7 @@ python -m pip install -e .
 xenoravel serve .
 ```
 
-The distribution, CLI and import name are all `xenoravel`. The renamed project has not been published to PyPI. Historical v0.2.0 and earlier releases use the former `repoatlas-local` distribution and `repoatlas` command/import. Do not install the unrelated PyPI package named `repoatlas`.
+The distribution, CLI and import name are all `xenoravel`. Historical v0.2.0 and earlier releases use the former `repoatlas-local` distribution and `repoatlas` command/import. Do not install the unrelated PyPI package named `repoatlas`.
 
 ## Explore the architecture
 
@@ -159,7 +161,7 @@ tests/              Standard-library unittest suite and eight fixture projects
 
 See [Architecture](architecture.md) for the data flow, extension guide,
 regression snapshots and current limitations. Public entry points and schema 1
-remain compatible in 0.2.0 with additive JSON fields. See the [validation report](validation.md). The language interface is internal.
+remain compatible in 0.2.1 with additive JSON fields. See the [validation report](validation.md). The language interface is internal.
 
 ## Local preferences
 
