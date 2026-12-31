@@ -1,5 +1,6 @@
 """Resolve only against the scanned source index."""
 import json
+from hashlib import sha256
 import posixpath as pp
 import re
 
@@ -12,8 +13,8 @@ SUBSTITUTE = {".js": (".ts", ".tsx", ".d.ts"), ".jsx": (".tsx", ".ts"),
 STRING = r'"(?:\\.|[^"\\])*"'
 
 
-def config_options(path):
-    raw = read_source(path).decode("utf-8-sig")
+def config_options(data):
+    raw = data.decode("utf-8-sig")
     raw = re.sub(STRING + r"|//[^\n]*|/\*[\s\S]*?\*/",
                  lambda m: m[0] if m[0].startswith('"') else " ", raw)
     raw = re.sub(STRING + r"|,(?=\s*[}\]])", lambda m: "" if m[0] == "," else m[0], raw)
@@ -69,6 +70,19 @@ class JSResolver:
         self.matches = {}
         self.packages = {}
         self.root = None
+        self.fingerprints = None
+
+    def read_config(self, path):
+        if self.fingerprints is None:
+            return read_source(path)
+        try:
+            data = read_source(path)
+        except (OSError, ValueError):
+            self.fingerprints["config", path] = None
+            raise
+        # Separate metadata from source names accepted by /api/source.
+        self.fingerprints["config", path] = sha256(data).digest()
+        return data
 
     def configure_root(self, root):
         self.root = root
@@ -81,7 +95,7 @@ class JSResolver:
             path = self.root / current / "tsconfig.json"
             if path.is_file() and not _linked(path):
                 try:
-                    self.configs[current] = (current, *config_options(path))
+                    self.configs[current] = (current, *config_options(self.read_config(path)))
                 except (ValueError, OSError, AttributeError, RecursionError) as exc:
                     self.diagnostics.append(Diagnostic(pp.join(current, path.name), str(exc)))
                     self.configs[current] = (current, None, {})
@@ -105,7 +119,7 @@ class JSResolver:
         return self.matches[key]
 
     def package_main(self, key, seen=None):
-        if self.root is None:
+        if self.root is None or key == ".." or key.startswith(("../", "/")) or ":" in key:
             return ()
         token = key or "."
         if token in self.packages:
@@ -121,7 +135,7 @@ class JSResolver:
             self.packages[token] = ()
             return ()
         try:
-            raw = read_source(path).decode("utf-8-sig")
+            raw = self.read_config(path).decode("utf-8-sig")
             main = json.loads(raw).get("main")
         except (ValueError, OSError, AttributeError, RecursionError, json.JSONDecodeError):
             self.packages[token] = ()
@@ -157,9 +171,20 @@ class JSResolver:
                         break
                 if base is not None:
                     roots.append(pp.join(prefix, spec))
-            matches = list(dict.fromkeys(p for root in roots for p in self.lookup(root)))
+            groups = [group for root in roots if (group := self.lookup(root))]
+            matches = list(dict.fromkeys(p for group in groups for p in group))
+            ambiguous = len(matches) > 1
+            if ambiguous and ref.kind == "require" and file.language == "JavaScript":
+                # Rank within the first matching root, preserving tsconfig paths order.
+                first = groups[0]
+                js = next((p for p in first if p.endswith(".js")), None)
+                if js:
+                    matches.remove(js)
+                    matches.insert(0, js)
+                    siblings = {js[:-3] + suffix for suffix in SUBSTITUTE[".js"]}
+                    ambiguous = any(p not in siblings or p not in first for p in matches[1:])
             if matches:
-                result.dependencies.append(Dependency(file.path, matches[0], ref, len(matches) > 1))
+                result.dependencies.append(Dependency(file.path, matches[0], ref, ambiguous))
             else:
                 result.missing.append(Missing(ref, spec, not local))
             if len(matches) > 1 or (local and not matches):

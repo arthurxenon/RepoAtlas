@@ -10,6 +10,7 @@ from .graph import build_graph, strongly_connected
 from .ir import Diagnostic, SourceFile
 from .languages import Analyzer, registry
 from .languages.javascript import JAVASCRIPT, TYPESCRIPT
+from .languages.jsresolve import JSResolver
 from .languages.python import PYTHON, PythonVisitor
 from .metrics import architecture_summary
 from .report import make_report
@@ -83,6 +84,8 @@ def run_analysis(root: str | Path, max_files: int, analyzers: tuple[Analyzer, ..
     for resolver in resolvers.values():
         if hasattr(resolver, "configure_root"):
             resolver.configure_root(root)
+        if isinstance(resolver, JSResolver):
+            resolver.fingerprints = fingerprints
     resolved = {path: resolvers[factories[path]].resolve(file) for path, file in sources.items()}
     graph = build_graph(sources, (dep for result in resolved.values() for dep in result.dependencies))
     if truncated:

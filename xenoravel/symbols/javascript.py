@@ -1,5 +1,5 @@
 """Tree-sitter JS/TS lexical declarations and expression references."""
-from . import Scope
+from . import CJS_DEFAULT_PROPERTY, Scope
 from ..languages.trees import KINDS, type_star_error
 
 
@@ -136,6 +136,8 @@ def definition(s, n, kind, exported, label=None):
                 elif base and base.type != "type_arguments":
                     relation = "extends_type" if kind == "interface" else "inherits"
                     expression(s, base, relation, uid)
+    if n.parent.type == "assignment_expression" and field(n.parent, "right") == n:
+        s.unit.export_expressions[pos(n)] = uid
     if block := field(n, "body"):
         walk(body, block)
 
@@ -221,9 +223,10 @@ def walk(s, n, exported=False):
         right = field(n, "right")
         if right:
             walk(s, right)
-        if t == "assignment_expression":
-            assign_export(s.unit, left, right, s)
+        s.unit.export_writes.append((s, n, left, right))
         return
+    if t == "unary_expression" and token(n, "delete"):
+        s.unit.export_writes.append((s, n, field(n, "argument"), None))
     if t == "member_expression":
         return expression(s, n, "read")
     if t in ("identifier", "shorthand_property_identifier"):
@@ -244,7 +247,7 @@ def require_call(scope, node):
     fn, args = field(node, "function"), field(node, "arguments")
     if not fn or fn.type != "identifier" or text(fn) != "require" or not args:
         return None
-    if shadowed(scope, "require"):
+    if pos(node) not in scope.unit.require_sites:
         return None
     source = next((c for c in args.named_children if c.type != "comment"), None)
     if not source or source.type != "string" or source.has_error:
@@ -254,65 +257,107 @@ def require_call(scope, node):
 
 def record_require(scope, name_node, remote, call, namespace=False):
     uid = scope.declare(text(name_node), "import", pos(name_node))
-    scope.unit.links[uid] = pos(call), remote, False
+    scope.unit.links[uid] = pos(call), property_name(remote), False
     if namespace:
         scope.unit.cjs.add(uid)
     return uid
 
 
-def object_exports(unit, obj):
-    if obj is None or obj.type != "object":
-        return False
-    found = False
+def property_name(name):
+    return CJS_DEFAULT_PROPERTY if name == "default" else name
+
+
+def object_exports(obj, entries):
     for child in obj.named_children:
+        if child.type == "comment":
+            continue
         if child.type == "shorthand_property_identifier":
-            unit.exports[text(child)].append((None, text(child)))
-            found = True
-        elif child.type == "pair":
-            key = field(child, "key")
-            value = field(child, "value")
-            if key and key.type in ("property_identifier", "identifier") and value and value.type == "identifier":
-                unit.exports[text(key)].append((None, text(value)))
-                found = True
-    return found
+            entries[property_name(text(child))] = None, text(child)
+        elif child.type == "pair" and field(child, "key").type == "property_identifier":
+            name, value = property_name(text(field(child, "key"))), field(child, "value")
+            entries.pop(name, None)
+            if value.type == "identifier":
+                entries[name] = None, text(value)
+        else:
+            # Spread or computed keys can overwrite any preceding property.
+            entries.clear()
 
 
-def assign_export(unit, left, right, scope):
-    if unit.python or scope is not unit.root or left is None or right is None:
-        return
-    if shadowed(unit.root, "module") or shadowed(unit.root, "exports"):
-        return
-    spelling = dotted(left)
-    if spelling in ("module.exports", "exports") and right.type == "identifier":
-        unit.exports["default"].append((None, text(right)))
-        return
-    if spelling in ("module.exports", "exports") and require_call(scope, right):
-        key = pos(right)
-        unit.stars.append(key)
-        unit.exports["default"].append((key, "default"))
-        return
-    if spelling in ("module.exports", "exports") and right.type == "object":
-        object_exports(unit, right)
-        return
-    if spelling and spelling.startswith("module.exports.") and spelling.count(".") == 2:
-        public = spelling.split(".", 2)[2]
-    elif spelling and spelling.startswith("exports.") and spelling.count(".") == 1:
-        public = spelling.split(".", 1)[1]
-    else:
-        return
-    if right.type == "identifier":
-        unit.exports[public].append((None, text(right)))
-    elif right.type in ("function_expression", "generator_function", "arrow_function", "class"):
-        node = field(right, "name") or right
-        line, column = pos(node)
-        matches = [uid for uid, symbol in unit.symbols.items()
-                   if symbol["line"] == line and symbol["column"] == column]
-        if len(matches) == 1:
-            uid = matches[0]
-            local = unit.symbols[uid]["name"]
-            if uid not in unit.root.names[local]:
+def commonjs_exports(unit):
+    # Defer until declarations in all scopes are known. Keep ESM entries separate.
+    # None means an alias may still point at the public object.
+    entries, star, attached = {}, None, True
+    for scope, node, left, right in unit.export_writes:
+        if not left:
+            continue
+        while left.type == "parenthesized_expression":
+            left = left.named_children[0]
+        computed = left.type == "subscript_expression"
+        spelling = dotted(field(left, "object") if computed else left)
+        if not spelling:
+            continue
+        base, *parts = spelling.split(".")
+        if base not in ("module", "exports") or shadowed(scope, base):
+            continue
+        if base == "module" and parts and parts[0] != "exports":
+            continue
+        # A nested function may run after any later top-level assignment.
+        if scope.prefix:
+            return
+        direct = (node.type == "assignment_expression" and node.parent.type == "expression_statement"
+                  and node.parent.parent.type == "program")
+        if base == "exports":
+            if not parts and not computed:
+                if direct and right.type in ("object", "function_expression", "arrow_function"):
+                    attached = False
+                else:
+                    attached = None
+                continue
+            if attached is False:
+                continue
+            if attached is None:
+                direct = False
+        elif parts:
+            parts = parts[1:]
+        elif not computed:
+            # Rebinding module itself removes the known public target.
+            return
+        if computed or not direct:
+            entries.clear()
+            star = None
+            if not parts and base == "module":
+                attached = None
+            continue
+        if len(parts) > 1:
+            continue
+        if not parts:
+            entries.clear()
+            attached = False if right.type in ("object", "function_expression", "arrow_function",
+                                                "generator_function", "class") else None
+            star = None
+            if require_call(scope, right):
+                star = pos(right)
+                entries["default"] = star, "default"
+                continue
+            if right.type == "object":
+                object_exports(right, entries)
+                continue
+        public = property_name(parts[0]) if parts else "default"
+        entries.pop(public, None)
+        if right.type == "identifier":
+            entries[public] = None, text(right)
+        elif right.type in ("function_expression", "generator_function", "arrow_function", "class"):
+            if uid := unit.export_expressions.get(pos(right)):
+                # Named expressions bind their name only inside the function.
+                local = f"<export@{pos(right)}>"
                 unit.root.names[local].append(uid)
-            unit.exports[public].append((None, local))
+                entries[public] = None, local
+        elif star:
+            star = None
+    if star:
+        unit.stars.append(star)
+    for public, entry in entries.items():
+        unit.exports[public].append(entry)
 
 
 def bind_require_declaration(scope, name, value):
@@ -339,4 +384,8 @@ def collect(unit, root):
     if (unit.path.endswith((".js", ".jsx", ".ts", ".tsx"))
             and not any(c.type in ("import_statement", "export_statement") for c in root.named_children)):
         unit.root.kind = "global"
+    unit.export_expressions = {}
+    unit.export_writes = []
     walk(unit.root, root)
+    commonjs_exports(unit)
+    del unit.export_writes, unit.export_expressions

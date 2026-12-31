@@ -72,6 +72,11 @@ def lexical(source: str, path: str) -> Syntax:
         line += value.count("\n")
         previous = match.end()
     imports, symbols = [], []
+    # Without scopes, decline require edges if the loader may be rebound.
+    suspect_loader = any(value == "require" and _js_token(tokens, i - 1) != "."
+                         and (_js_token(tokens, i + 1) != "(" or
+                              _js_token(tokens, i - 1) in ("function", "*"))
+                         for i, (value, _) in enumerate(tokens))
 
     def string_at(i):
         if i < len(tokens):
@@ -102,7 +107,7 @@ def lexical(source: str, path: str) -> Syntax:
                             break
                         if token in {";", "import", "export", "="}:
                             break
-            if target:
+            if target and not (kind == "require" and suspect_loader):
                 imports.append(ImportRef(target, kind, lineno, type_only, mixed=mixed))
         if value in {"function", "class", "interface", "enum"} and i + 1 < len(tokens):
             name = tokens[i + 1][0]

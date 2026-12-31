@@ -2,6 +2,10 @@
 from collections import defaultdict
 
 
+# CommonJS exports.default is a property, distinct from the module value.
+CJS_DEFAULT_PROPERTY = "<exports.default>"
+
+
 class Scope:
     def __init__(self, unit, kind="module", parent=None, owner=None):
         self.unit, self.kind, self.parent, self.owner = unit, kind, parent, owner
@@ -112,7 +116,7 @@ class Unit:
             for key, name in entries:
                 if key is None:
                     for uid in self.root.names.get(name, ()):
-                        self.symbols[uid]["exports"].append(public)
+                        self.symbols[uid]["exports"].append("default" if public == CJS_DEFAULT_PROPERTY else public)
 
 
 class Index:
@@ -126,6 +130,7 @@ class Index:
             if unit.python:
                 python.collect(unit, tree)
             else:
+                unit.require_sites = {(r.line, r.column) for r in file.syntax.imports if r.kind == "require"}
                 javascript.collect(unit, tree.root_node)
         except RecursionError:
             # The existing iterative JS parser can still provide a file report.
@@ -178,6 +183,8 @@ class Index:
                     parts = ["default"]
                 else:
                     parts = ([remote] if remote else []) + rest[len(prefix):]
+                if uid in unit.cjs and rest and rest[0] == "default":
+                    parts[0] = CJS_DEFAULT_PROPERTY
                 found, uncertain = self.exported(other, parts, seen)
                 ids.update(found)
                 weak |= uncertain

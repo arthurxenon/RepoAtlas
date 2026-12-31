@@ -49,6 +49,24 @@ def ref(): return leaf
     def graph(self, name, **kwargs):
         return self.post("neighborhood", id=self.uid(name), **kwargs)
 
+    def test_lazy_config_changes(self):
+        (self.root / "main.js").write_text("require('./pkg')")
+        for name in ("index.js", "a.js", "b.js"):
+            (self.root / "pkg" / name).write_text("module.exports = () => 1")
+        for path, first, second in (
+                (self.root / "pkg/package.json", '{"main":"a.js"}', '{"main":"b.js"}'),
+                (self.root / "tsconfig.json", '{}', '{"compilerOptions":{"baseUrl":"."}}')):
+            for value in (first, second, None):
+                with self.subTest(path=path, value=value):
+                    self.scan = self.post("scan", path=str(self.root))["scan"]
+                    if value is None:
+                        path.unlink()
+                    else:
+                        path.write_text(value)
+                    self.assertIn("Analyze again", self.post("symbols", 400)["error"])
+            self.scan = self.post("scan", path=str(self.root))["scan"]
+            self.post("symbols")
+
     def test_search(self):
         rows = self.post("symbols", q="LEAF", language="Python", kind="function")["items"]
         self.assertEqual(len({r["id"] for r in rows}), 2)

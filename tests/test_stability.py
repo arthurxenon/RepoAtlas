@@ -46,6 +46,13 @@ class Stability(unittest.TestCase):
         for value in ("ABI mismatch", "xenoravel doctor", "pip install"):
             self.assertIn(value, warning["message"])
 
+    def test_lexical_loader(self):
+        call = "require('./lib');"
+        self.assertEqual(len(lexical(call, "a.js").imports), 1)
+        for source in ("require=other;" + call, call + "function require(){}",
+                       "function run(require){" + call + "}"):
+            self.assertFalse(lexical(source, "a.js").imports)
+
     def test_lexical(self):
         code = """// require('fake')
 const text = "import('fake')";
