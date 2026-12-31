@@ -13,14 +13,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - run: python -S -m unittest discover -s tests -p test_stability.py -v
+      - run: python -m pip install . build
       - run: python -m unittest discover -s tests -v
       - run: python -m repoatlas scan . -o self-report.json
       - run: node --check repoatlas/web/app.js
       - run: node --check repoatlas/web/explorer.js
+      - run: node --check repoatlas/web/symbols.js
+      - run: node --check repoatlas/web/impact.js
       - run: node --test tests/views.test.js
-      - run: python -m pip install . build
       - run: python -m pip check
       - run: repoatlas doctor
       - run: python -m build
-      - run: python -m unittest discover -s tests -v
-      - run: python -I -m repoatlas doctor
+      - run: python tools/check_dist.py

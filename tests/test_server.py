@@ -70,11 +70,17 @@ class ServerTests(unittest.TestCase):
             serve_local(self.root, open_browser=False)
             self.server = FakeServer(*factory.call_args.args)
 
+    def test_invalid_json_and_size(self):
+        token = json.loads(self.server.request("GET", "/api/config")[1])["token"]
+        headers = {"X-RepoAtlas-Token": token, "Content-Type": "application/json"}
+        for body in (b"{", b"[]", b" " * 65537, b'{"path":".","bad":NaN}'):
+            self.assertEqual(self.server.request("POST", "/api/scan", headers, body)[0], 400)
+
     def test_assets_and_scan(self):
         status, body = self.server.request('GET','/')
         self.assertEqual(status,200)
         self.assertIn(b'RepoAtlas',body)
-        self.assertIn(b'<span class="version">0.1.5</span>', body)
+        self.assertIn(b'<span class="version">0.2.0</span>', body)
         self.assertIn(b'Hide tests', body)
         self.assertIn(b'Directories', body)
         for asset in ('/style.css','/app.js','/views.js','/explorer.js'):
@@ -90,7 +96,7 @@ class ServerTests(unittest.TestCase):
         report = json.loads(body)
         self.assertEqual(report['stats']['dependencies'],1)
         self.assertEqual(report['schema_version'],1)
-        self.assertEqual(report['version'], '0.1.5')
+        self.assertEqual(report['version'], '0.2.0')
         self.assertIn('summary', report)
         self.assertIn('top_incoming', report['summary'])
 

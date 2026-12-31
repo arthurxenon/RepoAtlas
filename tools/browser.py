@@ -18,7 +18,9 @@ def check(browser, source, root):
         page.goto(url)
         page.wait_for_selector('.file-row')
         print(source, root.resolve().name, page.inner_text('#graph-caption'), page.inner_text('#stats').split())
+        page.click('[data-mode="all"]')
         page.locator('.file-row').first.click()
+        assert page.is_enabled('#neighbors')
         for mode in ('overview','all','hierarchy','matrix','focus'):
             page.click(f'[data-mode="{mode}"]')
             print(mode, page.inner_text('#graph-caption')[:40], page.evaluate("""() => {
@@ -84,7 +86,7 @@ if __name__ == '__main__':
             if root == '--synthetic':
                 from tools.bench import generate
                 for n in (30, 100, 500, 1000, 3000):
-                    with tempfile.TemporaryDirectory(dir='.') as tmp:
+                    with tempfile.TemporaryDirectory() as tmp:
                         generate(Path(tmp), n)
                         check(browser, sys.argv[1], Path(tmp))
             else:

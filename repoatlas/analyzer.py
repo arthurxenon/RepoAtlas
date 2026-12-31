@@ -1,6 +1,7 @@
 """Public facade and composition of built-in language analyzers."""
 from __future__ import annotations
 
+from hashlib import sha256
 from pathlib import Path
 
 from . import files
@@ -25,7 +26,12 @@ def analyze(root: str | Path, max_files: int = 3000) -> dict:
     return run_analysis(root, max_files, BUILTINS)
 
 
-def run_analysis(root: str | Path, max_files: int, analyzers: tuple[Analyzer, ...]) -> dict:
+def analyze_symbols(root: str | Path, max_files: int = 3000) -> dict:
+    """Return the standard report plus the experimental symbol_index section."""
+    return run_analysis(root, max_files, BUILTINS, symbols=True)
+
+
+def run_analysis(root: str | Path, max_files: int, analyzers: tuple[Analyzer, ...], *, symbols=False, fingerprints=None) -> dict:
     if isinstance(root, str) and not root.strip():
         raise ValueError("A repository directory is required")
     root = Path(root).expanduser().resolve(strict=True)
@@ -34,6 +40,9 @@ def run_analysis(root: str | Path, max_files: int, analyzers: tuple[Analyzer, ..
     if not 1 <= max_files <= 20000:
         raise ValueError("max_files must be between 1 and 20000")
     engines = registry(analyzers)
+    if symbols:
+        from .symbols import Index
+        index = Index()
     sources = {}
     factories = {}
     diagnostics = []
@@ -48,9 +57,20 @@ def run_analysis(root: str | Path, max_files: int, analyzers: tuple[Analyzer, ..
         file = SourceFile(ident, engine.language, engine.module(ident))
         sources[ident] = file
         try:
-            source = engine.decode(files.read_source(path))
+            raw = files.read_source(path)
+            if fingerprints is not None:
+                fingerprints[ident] = sha256(raw).digest()
+            source = engine.decode(raw)
+            del raw
             file.lines = len(source.splitlines())
-            file.syntax = engine.parse(source, ident)
+            if symbols and engine in BUILTINS:
+                file.syntax = engine.parse(source, ident, keep_tree=True)
+                tree, file.syntax.tree = file.syntax.tree, None
+                if tree is not None and not file.syntax.issues:
+                    index.add(file, tree)
+                del tree
+            else:
+                file.syntax = engine.parse(source, ident)
             if file.syntax.issues:
                 file.error = file.syntax.issues[0]
                 diagnostics.extend(Diagnostic(ident, issue) for issue in file.syntax.issues)
@@ -67,4 +87,7 @@ def run_analysis(root: str | Path, max_files: int, analyzers: tuple[Analyzer, ..
     graph = build_graph(sources, (dep for result in resolved.values() for dep in result.dependencies))
     if truncated:
         diagnostics.append(Diagnostic("", f"Stopped at the {max_files} file limit; results are incomplete."))
-    return make_report(root, sources, resolved, graph, diagnostics, truncated)
+    report = make_report(root, sources, resolved, graph, diagnostics, truncated)
+    if symbols:
+        report["symbol_index"] = index.finish(sources, resolved)
+    return report

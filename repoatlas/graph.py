@@ -32,15 +32,15 @@ class Graph:
     kinds: list[str]
 
 
-def strongly_connected(nodes, edges):
+def strongly_connected(nodes, edges, *, include_singletons=False):
     """Iterative Kosaraju, including self-loops, without recursion limits."""
     outgoing = {node: [] for node in nodes}
-    incoming = {node: [] for node in nodes}
+    incoming = {node: [] for node in outgoing}
     for source, target in edges:
         outgoing[source].append(target)
         incoming[target].append(source)
     seen, order = set(), []
-    for root in sorted(nodes):
+    for root in sorted(outgoing):
         if root in seen:
             continue
         seen.add(root)
@@ -68,7 +68,7 @@ def strongly_connected(nodes, edges):
                 if child not in seen:
                     seen.add(child)
                     stack.append(child)
-        if len(component) > 1 or root in outgoing[root]:
+        if include_singletons or len(component) > 1 or root in outgoing[root]:
             cycles.append(sorted(component))
     return sorted(cycles, key=lambda c: (-len(c), c))
 

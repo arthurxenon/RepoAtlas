@@ -4,15 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#15191f">
+  <link rel="icon" href="data:,">
   <title>RepoAtlas — Repository explorer</title>
   <link rel="stylesheet" href="/style.css">
   <script defer src="/views.js"></script>
   <script defer src="/app.js"></script>
+  <script defer src="/symbols.js"></script>
+  <script defer src="/impact.js"></script>
   <script defer src="/explorer.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">R</span><div>RepoAtlas<span class="version">0.1.5</span></div></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">R</span><div>RepoAtlas<span class="version">0.2.0</span></div></div>
     <form id="scan-form" class="scan-form">
       <label class="sr-only" for="repository">Repository directory</label>
       <input id="repository" list="recent" placeholder="Path to a local repository" autocomplete="off" spellcheck="false" required>
@@ -51,6 +54,7 @@
             <button class="toggle" data-mode="hierarchy">Hierarchical</button>
             <button class="toggle" data-mode="matrix">Matrix</button>
             <button class="toggle" data-mode="focus" id="focus-view" disabled>Focus</button>
+            <button id="symbol-open" disabled>Symbol Graph</button>
           </nav>
           <div class="graph-controls" id="options">
             <label hidden id="groups-label"><input type="checkbox" id="groups"> Groups</label>
@@ -77,5 +81,65 @@
     </aside>
   </main>
   <dialog id="diagnostics"><div class="dialog-head"><h2>Diagnostics and architecture summary</h2><button id="close-diagnostics">Close</button></div><div id="architecture-summary"></div><div id="diagnostic-list"></div></dialog>
+  <dialog id="symbols" aria-label="Symbol Graph">
+    <div class="sym-bar"><button id="sym-back">← Files</button><strong>Symbol Graph</strong><nav id="crumbs"></nav></div>
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="section-heading"><h2>Symbols</h2><button id="sym-clear" class="text-button">Clear filters</button></div>
+        <div class="filter-stack" id="sym-search">
+          <input type="search" id="sym-q" placeholder="Name or qualified name" aria-label="Symbol name">
+          <select id="sym-directory" aria-label="Symbol directory"></select>
+          <select id="sym-file" aria-label="Symbol file"></select>
+          <select id="sym-language" aria-label="Symbol language"></select>
+          <select id="sym-kind" aria-label="Symbol kind"></select>
+        </div>
+        <div id="sym-pages" class="sym-bar"></div>
+        <div id="sym-list" class="file-list"></div>
+        <div id="sym-coverage" class="legend"></div>
+      </aside>
+      <section class="center">
+        <div class="graph-panel">
+          <div class="graph-header">
+            <div class="graph-controls" id="sym-controls">
+              <select aria-label="Direction" id="sym-direction"><option value="both">Both directions</option><option value="in">Incoming</option><option value="out">Outgoing</option></select>
+              <label>Depth <select id="sym-depth"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+              <select aria-label="Graph limits" id="sym-limit"><option value="15">15 nodes · 32 edges</option><option value="40">40 nodes · 80 edges</option></select>
+              <label><input type="checkbox" id="sym-candidates">Candidates ┄</label>
+              <label><input type="checkbox" id="sym-is_test" title="Exclude from list and traversal except the selected root">Exclude tests</label>
+              <label><input type="checkbox" id="sym-is_config" title="Exclude from list and traversal except the selected root">Exclude config</label>
+              <div id="sym-kinds" class="graph-controls"></div>
+            </div>
+          </div>
+          <div class="canvas-wrap" id="sym-stage" tabindex="0" aria-label="Graph. Arrow keys to pan, plus and minus to zoom"></div>
+          <div class="graph-footer"><span id="sym-count"></span><div><button id="sym-minus" aria-label="Zoom out">−</button><button id="sym-fit">Fit</button><button id="sym-plus" aria-label="Zoom in">+</button></div></div>
+        </div>
+        <div id="sym-status" role="status"></div>
+      </section>
+      <aside class="inspector"><div id="sym-detail" class="detail"></div></aside>
+    </div>
+  </dialog>
+  <dialog id="analysis">
+    <div class="dialog-head"><h2 id="analysis-title"></h2><button id="analysis-close">Close</button></div>
+    <form id="analysis-form">
+      <div class="analysis-bar">
+        <select id="a-mode" aria-label="Analysis"><option value="impact">Impact Analysis</option><option value="path">Dependency Path</option></select>
+        <select id="a-graph" aria-label="Projection"><option value="calls">Calls + construction</option><option value="references">All references</option></select>
+        <select id="a-direction" aria-label="Traversal"><option value="upstream">Upstream</option><option value="downstream">Downstream</option></select>
+        <label>Depth <input type="number" id="a-depth" min="1" max="32" value="6" required></label>
+        <label>Limit <input type="number" id="a-limit" min="1" max="200" value="100" required></label>
+        <label><input type="checkbox" id="a-types" checked>Include type-only</label>
+        <label><input type="checkbox" id="a-candidates">Candidates</label>
+      </div>
+      <div id="a-picker" hidden>
+        <input id="a-query" placeholder="Find endpoint">
+        <select id="a-end" aria-label="Endpoint"></select>
+        <button type="button" id="a-prev">Previous</button><button type="button" id="a-next">Next</button>
+      </div>
+      <p class="metric-note">Separate traversal of the full snapshot. Explorer filters do not apply. Upstream follows callers or importers. Downstream follows dependencies.</p>
+      <button class="primary">Run analysis</button>
+    </form>
+    <div id="a-output" aria-live="polite"></div>
+  </dialog>
+  <dialog id="source"><div class="dialog-head"><strong id="source-name"></strong><button id="source-close">Close</button></div><div id="source-code"></div></dialog>
 </body>
 </html>

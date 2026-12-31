@@ -97,14 +97,14 @@ class PythonVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
 
-def _absolute_module(item, source_module, package):
+def _absolute_module(item, source_module, package, root_package=False):
     if not item.level:
         return item.module
     parts = source_module.split(".") if source_module else []
     if not package and parts:
         parts.pop()
     up = item.level - 1
-    if up > len(parts) or not parts:
+    if up > len(parts) or (up == len(parts) and not root_package):
         return None
     if up:
         parts = parts[:-up]
@@ -132,21 +132,57 @@ def resolve_call(call: Call, ident, aliases, modules, symbol_sets) -> Target | N
     return None
 
 
-def parse(source: str, path: str) -> Syntax:
+def parse(source: str, path: str, *, keep_tree=False) -> Syntax:
     visitor = PythonVisitor()
-    visitor.visit(ast.parse(source, filename=path))
-    return Syntax(visitor.symbols, visitor.imports, visitor.calls)
+    tree = ast.parse(source, filename=path)
+    visitor.visit(tree)
+    syntax = Syntax(visitor.symbols, visitor.imports, visitor.calls, tree=tree if keep_tree else None)
+    if Path(path).stem == "__init__":
+        # Include conditional bindings as possible shadows, without descending
+        # into function or class locals.
+        stack = [(node, True) for node in reversed(tree.body)]
+        while stack:
+            node, direct = stack.pop()
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                names = [node.name]
+            elif isinstance(node, (ast.Import, ast.ImportFrom)):
+                if isinstance(node, ast.ImportFrom) and node.level == 1 and not node.module:
+                    # Capture the attribute before the import itself binds the name.
+                    known = syntax.package_names
+                    for alias in node.names:
+                        name = alias.name
+                        if name in known or "*" in known or "__getattr__" in known:
+                            syntax.prior_package_names[node.lineno, name] = (
+                                known.get(name, False) and "*" not in known
+                            )
+                names = [a.asname or a.name.split(".")[0] for a in node.names]
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                if node.value is None:
+                    continue
+                names = [t.id for t in targets if isinstance(t, ast.Name)]
+                stack.extend((t, False) for t in targets if not isinstance(t, ast.Name))
+            elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+                names = [node.id]
+            else:
+                stack.extend((child, False) for child in reversed(list(ast.iter_child_nodes(node))))
+                continue
+            for name in names:
+                syntax.package_names[name] = direct and name not in syntax.package_names
+    return syntax
 
 
 class PythonResolver:
     def __init__(self, files, diagnostics):
         candidates = defaultdict(list)
+        self.files = files
+        self.root_package = "__init__.py" in files
         self.symbols = {}
         for path, file in files.items():
             if file.language != "Python":
                 continue
             self.symbols[path] = {symbol.qualified for symbol in file.syntax.symbols}
-            if file.module:
+            if file.module or path == "__init__.py":
                 candidates[file.module].append(path)
         self.modules = {key: paths[0] for key, paths in candidates.items() if len(paths) == 1}
         self.roots = {key.split(".")[0] for key in candidates}
@@ -156,17 +192,52 @@ class PythonResolver:
                     paths[0], f"Ambiguous Python module {module}: {', '.join(paths)}",
                 ))
 
+    def _attribute_target(self, parent, name):
+        if name in self.symbols[parent]:
+            return Target(parent, name)
+        package = self.files[parent]
+        for ref in package.syntax.imports:
+            if ref.global_scope and ref.name and (ref.alias or ref.name) == name:
+                base = _absolute_module(ref, package.module, True, self.root_package)
+                source = self.modules.get(base)
+                if source and ref.name in self.symbols[source]:
+                    return Target(source, ref.name)
+        return None
+
     def resolve(self, file: SourceFile) -> Resolution:
         result = Resolution()
         aliases = {}
+        loaded = set()
+        attributes = {}
         package = Path(file.path).stem == "__init__"
         for item in file.syntax.imports:
-            base = _absolute_module(item, file.module, package)
+            base = _absolute_module(item, file.module, package, self.root_package)
             name = item.name
             full = f"{base}.{name}" if base and name else (name or base)
             target = None
             if base is not None:
-                target = self.modules.get(full) or self.modules.get(base)
+                parent = self.modules.get(base)
+                child = self.modules.get(full)
+                target = child or parent
+                if not name:
+                    loaded.add(base)
+                elif (parent == file.path and child and child != parent
+                      and item.level == 1 and not item.module and item.global_scope):
+                    prior = file.syntax.prior_package_names.get((item.line, name))
+                    if prior is not None:
+                        target = parent if prior and full not in loaded else None
+                        attributes[item.alias or name] = self._attribute_target(parent, name) if target else None
+                elif parent and parent != file.path and child and parent != child:
+                    names = self.files[parent].syntax.package_names
+                    if name in names or "*" in names or "__getattr__" in names:
+                        # A prior submodule load may have overwritten the attribute.
+                        local = item.alias or name
+                        if full in loaded or not names.get(name) or "*" in names:
+                            target = None
+                            attributes[local] = None
+                        else:
+                            target = parent
+                            attributes[local] = self._attribute_target(parent, name)
             if target:
                 result.dependencies.append(Dependency(file.path, target, item))
             elif item.level or (base and base.split(".")[0] in self.roots):
@@ -183,7 +254,11 @@ class PythonResolver:
                     aliases[base.split(".")[0]] = base.split(".")[0]
 
         for call in file.syntax.calls:
-            target = resolve_call(call, file.path, aliases, self.modules, self.symbols)
+            head = call.name.split(".")[0]
+            if head in attributes:
+                target = attributes[head] if head == call.name else None
+            else:
+                target = resolve_call(call, file.path, aliases, self.modules, self.symbols)
             if target:
                 result.targets[call] = target
         return result

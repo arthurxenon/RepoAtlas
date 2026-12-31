@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.2.0
+
+### Changes since 0.1.5
+
+- Explore Python, JavaScript and TypeScript declarations with the optional scope-aware symbol index. Export references and call graphs with `repoatlas symbols` and `repoatlas calls`.
+- Use the [Symbol Graph](docs/interactive-symbols.md) to search declarations, expand callers and callees, inspect unresolved sites and preview source locally.
+- Trace [dependency paths and impact](docs/impact.md) for files and symbols. Compare shortest and fully resolved routes, filter type-only dependencies and export bounded results as JSON.
+- Review fan-in, fan-out, recursion and unreferenced declarations through the Python and local HTTP APIs. Filter test and configuration files independently in the UI.
+- Improved package and module resolution, type-only forwarding, scan invalidation and request validation. CI checks archive contents and runs tests against an installed wheel.
+- Existing file reports retain their workflow with additive JSON fields. Symbol and call analysis remain experimental. See [static analysis limits](docs/symbols.md#absolute-self-imports).
+
+## 0.2.0rc2 (historical candidate)
+
+- Separate JS and TS member names from lexical bindings and preserve class expression names.
+- Respect type-only forwarding and parenthesized default exports.
+- Resolve Python package attributes and relative imports at the scan root.
+- Invalidate stale scans across queries, reject malformed request targets and enforce the raw expansion limit.
+- Handle single-pass SCC inputs, enable neighbor filtering on selection and supply an inline favicon.
+- Check both archives and run the installed wheel outside the checkout in CI.
+
+## 0.2.0rc1 (historical candidate)
+
+- Keep the shortest impact chain and show a separate fully resolved route when available within the shared budget.
+- Filter type-only imports in both file queries and label mixed and potential runtime dependencies.
+- Treat calls through reassigned Python module attributes conservatively and reject direct JS class calls without new.
+- Reject nonstandard JSON numbers and return a client error for unreadable Python source encodings.
+- Separate parser fallback checks from the installed test suite in CI.
+
+## 0.2.0b1 (historical prerelease)
+
+- Added [Dependency Path and Impact Analysis](docs/impact.md) for files and symbols with directional witnesses, limits, candidate tracking and JSON export.
+- Added local HTTP and Python queries, ranked fan-in/out, bounded transitive reach, recursion and unreferenced declaration review.
+- Added independent test/config exclusions, a calls-first inspector, scoped Python lambda positions and shorter graph labels.
+
+## 0.2.0a3 (historical prerelease)
+
+- Added [Symbol Graph](docs/interactive-symbols.md) with a searchable declaration tree, bounded neighborhoods, branch expansion and keyboard navigation.
+- Added a site-based inspector, candidate groups, unresolved calls and read-only local source windows.
+- Added lazy, scan-scoped symbol, neighborhood and source queries to the loopback server.
+
+## 0.2.0a2 (historical prerelease)
+
+- Added the [experimental symbol graph](docs/call-graph.md), Python queries, call metrics and separate resolved and expanded recursion analysis.
+- Added optional `symbols` and `calls` JSON commands and tracked heritage subjects and TypeScript implements clauses.
+
+## 0.2.0a1 (historical prerelease)
+
+- Added [experimental symbol resolution](docs/symbols.md) for Python, JavaScript and TypeScript through `repoatlas.analyzer.analyze_symbols`.
+- Preserved the file report, CLI and HTTP workflows. The optional index records lexical scopes, declarations, references and possible targets.
+
 ## 0.1.5
 
 - Prevented simultaneous Windows listeners on one port. Startup prints the active version.

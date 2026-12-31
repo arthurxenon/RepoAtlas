@@ -45,6 +45,9 @@ class Syntax:
     parser: str | None = None
     fallback: str | None = None
     issues: list[str] = field(default_factory=list)
+    tree: object | None = field(default=None, repr=False, compare=False)
+    package_names: dict[str, bool] = field(default_factory=dict)
+    prior_package_names: dict[tuple[int, str], bool] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -69,6 +72,7 @@ class Dependency:
     source: str
     target: str
     ref: ImportRef
+    ambiguous: bool = False
 
 
 @dataclass(slots=True, frozen=True)
