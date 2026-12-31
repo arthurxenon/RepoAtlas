@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.2.1.dev0-9be0c3?style=flat-square" alt="Development version v0.2.1.dev0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.2.1-9be0c3?style=flat-square" alt="Version v0.2.1"></a>
   <a href="https://github.com/arthurxenon/Xenoravel/actions/workflows/ci.yml"><img src="https://github.com/arthurxenon/Xenoravel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-81b7f4?style=flat-square" alt="Python 3.10 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-9be0c3?style=flat-square" alt="MIT license"></a>
@@ -27,9 +27,32 @@
 
 ## Installation
 
-Requires **Python 3.10+**. The distribution, CLI and Python import are all named `xenoravel`. This development version is **not published to PyPI**. Do not install the unrelated PyPI package named `repoatlas`.
+Requires **Python 3.10+**. The distribution, CLI and Python import are all named `xenoravel`. Do not install the unrelated PyPI package named `repoatlas`. Version 0.2.1 is prepared for publication; this repository does not claim that the package is already on PyPI.
 
-Install from a local checkout:
+### Install from PyPI
+
+After `xenoravel` 0.2.1 is published to PyPI:
+
+```sh
+python -m pip install xenoravel
+xenoravel --version
+xenoravel doctor
+```
+
+Until that publication is available, install from a GitHub Releases wheel or from a local checkout.
+
+### Install a wheel from GitHub Releases
+
+Download `xenoravel-0.2.1-py3-none-any.whl` from [GitHub Releases](https://github.com/arthurxenon/Xenoravel/releases), then:
+
+```sh
+python -m pip install --upgrade xenoravel-0.2.1-py3-none-any.whl
+xenoravel --version
+```
+
+The matching source distribution is `xenoravel-0.2.1.tar.gz`.
+
+### Install from a local checkout
 
 ```sh
 git clone https://github.com/arthurxenon/Xenoravel.git
@@ -57,11 +80,11 @@ Windows PowerShell:
 To install a locally built wheel from `dist/`:
 
 ```sh
-python -m pip install --upgrade dist/xenoravel-0.2.1.dev0-py3-none-any.whl
+python -m pip install --upgrade dist/xenoravel-0.2.1-py3-none-any.whl
 xenoravel --version
 ```
 
-The source distribution is `dist/xenoravel-0.2.1.dev0.tar.gz`. After installation, the browser opens `http://127.0.0.1:8765`. Use Ctrl+C to stop the server.
+The local source distribution is `dist/xenoravel-0.2.1.tar.gz`. After installation, the browser opens `http://127.0.0.1:8765`. Use Ctrl+C to stop the server.
 
 Xenoravel is a local repository architecture explorer that turns source files into navigable dependency graphs. Start with a high-level map of the repository, drill down into individual files, and inspect imports, symbols, coupling and circular dependencies without running the code being analyzed.
 
