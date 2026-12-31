@@ -1,4 +1,11 @@
-# RepoAtlas 0.2.0rc2 validation
+# RepoAtlas 0.2.0 validation
+
+The release maintainer reported that RC.2 passed independent checks and GitHub
+Actions on Windows and Ubuntu with Python 3.10 and 3.14. These results apply
+to the candidate. The original local report below records what was still
+pending at the time of that run.
+
+## Historical local validation for 0.2.0rc2
 
 Local Windows x64 run with Python 3.14.7, Node 26.15.0, Chrome and Playwright
 1.66.1. The full suite passed 116 Python and 13 JavaScript tests. The isolated

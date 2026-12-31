@@ -1,4 +1,4 @@
-# Experimental symbol graph in 0.2.0a2
+# Experimental symbol graph in 0.2.0
 
 ## Usage
 
@@ -9,7 +9,7 @@ repoatlas calls . --max-files 3000 -o calls.json
 
 Both commands default to stdout. The first emits the [index](symbols.md) alone.
 The second includes scan coverage. Ordinary scan and analyze reports stay file-level.
-See [interactive symbols](interactive-symbols.md) for the additional HTTP queries in alpha.3.
+See [interactive symbols](interactive-symbols.md) for the additional HTTP queries.
 
 ```python
 from repoatlas.calls import analyze_calls, SymbolGraph
@@ -125,6 +125,6 @@ then 1.194 s on repeat. Graph construction through to_dict added 0.068 s and
 0.050 s respectively. Filesystem effects make single runs variable. These
 counts describe coverage only. Accuracy requires labeled examples.
 
-For alpha.3 start with resolved neighbors, group alternatives by site, expose
+Historical alpha.3 design note: start with resolved neighbors, group alternatives by site, expose
 the source coordinates and coverage, and load reverse dependencies on demand.
 Keep class membership and inheritance independently selectable.

@@ -1,4 +1,4 @@
-# Interactive Symbol Graph · 0.2.0rc2
+# Interactive Symbol Graph · 0.2.0
 
 ## Explore a declaration
 

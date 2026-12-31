@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/arthurxenon/RepoAtlas/releases/tag/v0.1.5"><img src="https://img.shields.io/badge/release-v0.1.5%20alpha-9be0c3?style=flat-square" alt="Release v0.1.5 alpha"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.2.0-9be0c3?style=flat-square" alt="Version v0.2.0"></a>
   <a href="https://github.com/arthurxenon/RepoAtlas/actions/workflows/ci.yml"><img src="https://github.com/arthurxenon/RepoAtlas/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-81b7f4?style=flat-square" alt="Python 3.10 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-9be0c3?style=flat-square" alt="MIT license"></a>
@@ -80,11 +80,9 @@ It is built for understanding unfamiliar repositories, reviewing AI-generated co
 
 ## Quick start
 
-For the **unreleased 0.2.0rc2** install or upgrade this checkout with `python -m pip install --upgrade .` and run
-`repoatlas serve .`. Select a file or symbol and choose **Impact Analysis ·
+After installation, run `repoatlas serve .`. Select a file or symbol and choose **Impact Analysis ·
 Dependency Path**. Inspect upstream callers, follow downstream imports, or
 export chains with source locations. See [limits and Python API](docs/impact.md).
-Published alpha packages predate these tools.
 
 The server caches one scan and builds its symbol index on demand. There is no
 background file watcher. A mismatch during indexing or a changed source preview
@@ -98,9 +96,7 @@ candidates in the symbol index. Package attributes take precedence over matching
 submodules when statically known. Dynamic imports and execution order can leave
 targets unresolved.
 
-To test a locally built wheel, run
-`python -m pip install --upgrade dist/repoatlas_local-0.2.0rc2-py3-none-any.whl`
-and `repoatlas doctor`. Export the index with `repoatlas symbols . -o symbols.json`
+Export the index with `repoatlas symbols . -o symbols.json`
 or the call graph with `repoatlas calls . -o calls.json`.
 
 ![Shortest candidate and fully resolved static route](docs/assets/impact-rc.png)
@@ -110,13 +106,16 @@ Requires **Python 3.10+**. Install in a virtual environment so the CLI and nativ
 
 ### Install from a release
 
-Download `repoatlas_local-0.1.5-py3-none-any.whl` from the [first alpha release](https://github.com/arthurxenon/RepoAtlas/releases/tag/v0.1.5).
+From the directory containing the wheel (for local builds, `dist/`), run
 
 ```sh
-python -m pip install repoatlas_local-0.1.5-py3-none-any.whl
+python -m pip install --upgrade repoatlas_local-0.2.0-py3-none-any.whl
+repoatlas --version
 repoatlas doctor
 repoatlas serve /path/to/your/project
 ```
+
+To install the source distribution instead, use `python -m pip install --upgrade repoatlas_local-0.2.0.tar.gz`.
 
 On Windows, pass a quoted directory path, for example `repoatlas serve ".\example"`.
 
@@ -213,6 +212,7 @@ Release builds:
 ```sh
 python -m pip install build
 python -m build
+python tools/check_dist.py
 python -m pip check
 ```
 
@@ -221,18 +221,20 @@ python -m pip check
 - [x] Python AST and Tree-sitter file-level static analysis
 - [x] Type-only dependency classification and cycle detection
 - [x] Overview, File graph, Hierarchical, Matrix and Focus visualization
-- [x] Installable alpha packages, environment diagnostics and local preferences
-- [x] Scope-aware resolution and interactive symbol neighborhoods (development 0.2.0rc2)
+- [x] Installable packages, environment diagnostics and local preferences
+- [x] Scope-aware resolution and interactive symbol neighborhoods (0.2.0)
 - [x] Bounded dependency paths, impact analysis and recursion diagnostics
 - [ ] Extended TypeScript configuration and monorepo support
 - [ ] Architecture snapshots, comparison and rules
 - [ ] Unused symbol candidates with explicit confidence levels
 
-## Beta status and limitations
+## Static analysis limitations
 
 RepoAtlas is an architecture exploration aid, not a compiler or a proof of correctness. Dynamic dispatch and computed imports are not fully resolved; results are approximate. A structural cycle or high degree alone is not evidence of a bug. Source files, directory exclusions, supported configuration cases and the visualization cap are documented in the [user guide](docs/user-guide.md).
 
-The project has been tested on Windows; GitHub Actions is configured for Windows and Ubuntu. See the [validation report](docs/validation.md) for the exact environment and test results.
+Python absolute self-imports can select the wrong target when a package attribute shares a name with a submodule. See the [example and review guidance](docs/symbols.md#absolute-self-imports).
+
+RC.2 passed GitHub Actions on Windows and Ubuntu with Python 3.10 and 3.14. See the [validation report](docs/validation.md) for the exact environment and test results.
 
 ## License
 

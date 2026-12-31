@@ -1,4 +1,4 @@
-# Architecture impact · 0.2.0rc2
+# Architecture impact · 0.2.0
 
 Open **Impact Analysis · Dependency Path** from either inspector.
 Select the start in the graph or explorer. For a path, search the endpoint

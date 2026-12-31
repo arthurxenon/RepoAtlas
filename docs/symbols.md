@@ -1,4 +1,4 @@
-# Symbol resolution in 0.2.0a1
+# Symbol resolution in 0.2.0
 
 For the development UI and snapshot API see [Interactive Symbol Graph](interactive-symbols.md).
 
@@ -24,7 +24,7 @@ The ordinary `analyze(root, max_files)`, CLI and HTTP endpoints keep schema 1 an
 4. The existing file resolvers supply import destinations. Python matches statement and alias metadata. JS/TS matches source positions and rejects ambiguous file choices. Each unit links its exports and applies deferred writes and scope directives.
 5. The buffered references now have complete enclosing tables, including later bindings. Reads, calls, construction, inheritance and selected writes remain distinct.
 6. Lookup walks outward, then follows only matching imports and exports. A visited set limits each traversal to 64 distinct export states and breaks cycles. Member chains over 64 components are unsupported. There is no repository-wide name search.
-7. Serialization produces flat tables. Follow scope parents to the nearest owner for a caller or lexical context. The optional [graph builder](call-graph.md) consumes this index separately. In alpha.2 heritage references include the derived declaration ID in `subject` and TS `implements` has its own reference kind.
+7. Serialization produces flat tables. Follow scope parents to the nearest owner for a caller or lexical context. The optional [graph builder](call-graph.md) consumes this index separately. Heritage references include the derived declaration ID in `subject` and TS `implements` has its own reference kind.
 
 ## Document version 1
 
@@ -66,3 +66,12 @@ Run `python -m tools.bench_symbols` for deterministic, equal-sized Python and TS
 | 2,000 | 1.6182 / 9.22 | 1.3930 / 9.25 | 1.5080 / 22.91 |
 
 The final paired difference was 2.4 ms on 20 files (no peak difference at this precision) and 115 ms (+8.3%) and 13.66 MiB on 2,000. An earlier development run on 2,000 measured 1.1827 versus 1.4711 seconds (+24.4%) and 9.25 versus 22.77 MiB. Filesystem and discovery latency vary. The separate baseline run does not establish a speedup. These small generated modules exercise many imports, with limited nesting and few declarations per file.
+
+## Absolute self-imports
+
+Inside `pkg/__init__.py`, an absolute self-import such as `from pkg import x`
+can be misresolved if the package defines an attribute `x` and also contains
+`pkg/x.py`. The binding visible during package initialization depends on
+execution order. The index does not simulate that sequence. Check the
+initializer and the submodule before relying on a call target or impact
+path through this binding, even if the graph shows a single resolved target.
