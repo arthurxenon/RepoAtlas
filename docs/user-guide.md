@@ -53,6 +53,8 @@ The browser opens the local dashboard on `http://127.0.0.1:8765`. If it does not
 ```sh
 python -m repoatlas scan /path/to/project -o report.json
 python -m repoatlas scan . --max-files 500
+python -m repoatlas symbols . -o symbols.json
+python -m repoatlas calls . -o calls.json
 python -m repoatlas --help
 ```
 
@@ -80,6 +82,8 @@ The distribution name is `repoatlas-local`; the CLI and import name are `repoatl
 3. **Hierarchical** places importers above dependencies in the visible graph. Click a cyclic component to inspect its members on the same level. Collapse all restores the condensed view.
 4. **Matrix** uses importer rows and target columns. Scroll to explore the full selection. Click a colored cell for individual imports and line numbers. Mint indicates potential runtime use, violet type-only and gold mixed references. Toggle Groups for directory blocks, including internal links on the diagonal. Sort by directory, name or degree.
 5. **Focus** follows incoming, outgoing or both directions for one to three hops from the selected file.
+6. **Symbol Graph** (experimental) explores lexical and cross-file symbol relationships in Python, JavaScript and TypeScript. Select a declaration to inspect calls, construction, callers, and source locations. See the [Interactive Symbol Graph guide](interactive-symbols.md).
+7. **Impact Analysis / Dependency Path** can trace potential upstream callers or importers, downstream dependencies, and paths between files or symbols. See [impact analysis and its limits](impact.md).
 
 
 - Search by relative file path; filter by language, directory, or circular dependency group.
@@ -102,7 +106,10 @@ The distribution name is `repoatlas-local`; the CLI and import name are `repoatl
 | Absolute imports | Local module index | Nearest tsconfig baseUrl and paths, otherwise external |
 | Symbols | Functions, async functions, classes and nested declarations | Functions, methods, arrows, classes, interfaces, enums and type aliases |
 | Function complexity | Approximate | Not yet |
-| Static calls | Best-effort named calls, selected import aliases and self/cls methods | Not yet |
+| Legacy file-report call heuristics (`scan` / `analyze()`) | Best-effort named calls, selected import aliases and self/cls methods | Not available |
+| Experimental symbol-level call resolution and graph | Best-effort lexical and cross-file calls | Best-effort lexical and cross-file calls (Tree-sitter required) |
+
+The Symbol Graph UI, `repoatlas symbols` and `repoatlas calls` use the experimental [symbol index](symbols.md) and [call graph](call-graph.md). They resolve supported local bindings and common ES imports, aliases and exports across files, while reporting uncertain targets as candidates and missing targets as unresolved. JavaScript and TypeScript require a usable Tree-sitter syntax tree for this index; files parsed via the lexical fallback are skipped. The ordinary file-level `scan`/`analyze()` report remains separate, and its resolved call count reflects only the legacy Python heuristics. Dynamic dispatch, complex calls and compiler-driven type resolution remain incomplete.
 
 The Python analyzer recognizes regular packages, common `src/` layouts and simple namespace paths. JavaScript/TypeScript resolution supports relative specifiers, common source extensions, `index` modules and literal static/dynamic imports and CommonJS `require`. TypeScript `import type` / `export type` edges are marked `type_only` and kept in the report. A mixed import such as `import { type User, load }` is treated as a runtime dependency. The analyzer computes strongly connected components separately with and without type-only edges. No language server, runtime imports, compiler or type inference is used.
 
@@ -178,7 +185,9 @@ python -m repoatlas scan . -o self-report.json
 - [x] Initial JavaScript / TypeScript dependency extraction
 - [x] Directory grouping, visualization filters and TypeScript type-only imports
 - [x] Extensible parser interfaces and Tree-sitter JS/TS parsing
-- [ ] Rich symbol-level call graph and accurate scope resolution
+- [x] Experimental lexical symbol resolution and symbol-level call graph for Python, JavaScript and TypeScript
+- [x] Interactive Symbol Graph, impact analysis and dependency paths
+- [ ] Improve symbol resolution accuracy and coverage (including dynamic dispatch, alias mutation and scope edge cases)
 - [ ] Inherited tsconfig settings, monorepo support and custom ignore patterns
 - [ ] Unused public symbol candidates with explicit confidence levels
 - [ ] Snapshot comparisons between Git revisions and architecture rules

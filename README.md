@@ -74,7 +74,8 @@ It is built for understanding unfamiliar repositories, reviewing AI-generated co
 - **Static parsing:** Python AST and Tree-sitter for JavaScript, JSX, TypeScript and TSX, with a lexical fallback when native grammars are unavailable.
 - **Dependency resolution:** relative imports, common Python layouts, JavaScript index modules and supported TypeScript `baseUrl` / `paths` aliases.
 - **Cycle analysis:** strongly connected components in both the full graph and the graph of potential runtime dependencies. Type-only cycles are differentiated from potential runtime cycles.
-- **File inspector:** declarations, import locations, unresolved references, incoming and outgoing links, approximate Python complexity and best-effort Python call resolution.
+- **File inspector:** declarations, import locations, unresolved references, incoming and outgoing links, approximate Python complexity and legacy best-effort Python call heuristics.
+- **Symbol graph (experimental):** explore statically resolved calls, construction, and other symbol relationships in Python, JavaScript and TypeScript; inspect candidates, unresolved calls, and source locations. Use [impact analysis](docs/impact.md) to trace potential callers and dependency paths.
 - **Filtering:** language, directory, tests, configuration files, type-only imports and cycles. Complete JSON reports remain intact when the visualization is filtered.
 - **Local workflow:** browser-based UI, CLI, Python API, saved local preferences and a diagnostic command for the installation environment.
 
@@ -185,7 +186,10 @@ print(report["cycles"])
 | Declarations and symbols | Functions, classes, nested declarations | Functions, arrows, methods, classes, interfaces, enums, type aliases |
 | Type-only dependency classification | Not distinguished | Yes |
 | Approximate function complexity | Yes | Not yet |
-| Static call resolution | Best-effort | Not yet |
+| Legacy file-report call heuristics (`scan` / `analyze()`) | Best-effort | Not available |
+| Experimental symbol-level call resolution and graph | Best-effort (AST) | Best-effort (Tree-sitter required) |
+
+The experimental [symbol index](docs/symbols.md) and [call graph](docs/call-graph.md), available through the Symbol Graph UI and the `symbols` and `calls` commands, support common lexical and cross-file calls in all three languages. The ordinary file report stays at schema version 1 and its call count uses the legacy heuristics. JS/TS files parsed with the lexical fallback are skipped by the symbol index. No compiler type inference or runtime dispatch is simulated; unresolved and candidate calls are reported separately.
 
 ## Local-first by design
 
