@@ -1,23 +1,23 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="Xenoravel — unravel the architecture of your code" width="100%">
+  <img src="https://raw.githubusercontent.com/arthurxenon/Xenoravel/main/docs/assets/banner.svg" alt="Xenoravel — unravel the architecture of your code" width="100%">
 </p>
 
 <p align="center">
   <a href="https://pypi.org/project/xenoravel/"><img src="https://img.shields.io/pypi/v/xenoravel?style=flat-square&color=9be0c3" alt="PyPI version"></a>
   <a href="https://github.com/arthurxenon/Xenoravel/actions/workflows/ci.yml"><img src="https://github.com/arthurxenon/Xenoravel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-81b7f4?style=flat-square" alt="Python 3.10 or later">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-9be0c3?style=flat-square" alt="MIT license"></a>
+  <a href="https://github.com/arthurxenon/Xenoravel/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-9be0c3?style=flat-square" alt="MIT license"></a>
 </p>
 
 <p align="center">
   <a href="#installation">Installation</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#explore-your-architecture">Features</a> ·
-  <a href="docs/user-guide.md">User guide</a> ·
-  <a href="docs/impact.md">Architecture impact</a> ·
-  <a href="docs/interactive-symbols.md">Interactive Symbol Graph</a> ·
-  <a href="docs/symbols.md">Experimental symbol resolution</a> ·
-  <a href="docs/architecture.md">Architecture</a> ·
+  <a href="https://github.com/arthurxenon/Xenoravel/blob/main/docs/user-guide.md">User guide</a> ·
+  <a href="https://github.com/arthurxenon/Xenoravel/blob/main/docs/impact.md">Architecture impact</a> ·
+  <a href="https://github.com/arthurxenon/Xenoravel/blob/main/docs/interactive-symbols.md">Interactive Symbol Graph</a> ·
+  <a href="https://github.com/arthurxenon/Xenoravel/blob/main/docs/symbols.md">Experimental symbol resolution</a> ·
+  <a href="https://github.com/arthurxenon/Xenoravel/blob/main/docs/architecture.md">Architecture</a> ·
   <a href="https://github.com/arthurxenon/Xenoravel/releases">Downloads</a>
 </p>
 
@@ -90,7 +90,7 @@ xenoravel --version
 The local source distribution is `dist/xenoravel-0.2.1.tar.gz`. After running `xenoravel serve .`, the browser opens `http://127.0.0.1:8765`. Use Ctrl+C to stop the server.
 
 <p align="center">
-  <img src="docs/assets/xenoravel-demo.gif" alt="Xenoravel demonstration: directory overview, file dependencies, symbol graph, upstream impact analysis, and exact source locations" width="100%">
+  <img src="https://raw.githubusercontent.com/arthurxenon/Xenoravel/main/docs/assets/xenoravel-demo.gif" alt="Xenoravel demonstration: directory overview, file dependencies, symbol graph, upstream impact analysis, and exact source locations" width="100%">
   <br><sub>Xenoravel exploring its own source code. The animation shows a real scan, including potential impact chains and related tests. Intentionally invalid test fixtures are included in the repository.</sub>
 </p>
 
@@ -104,7 +104,7 @@ On Windows, pass a quoted directory path, for example `xenoravel serve ".\exampl
 
 After installation, run `xenoravel serve .`. Select a file or symbol and choose **Impact Analysis ·
 Dependency Path**. Inspect upstream callers, follow downstream imports, or
-export chains with source locations. See [limits and Python API](docs/impact.md).
+export chains with source locations. See [limits and Python API](https://github.com/arthurxenon/Xenoravel/blob/main/docs/impact.md).
 
 The server caches one scan and builds its symbol index on demand. There is no
 background file watcher. A mismatch during indexing or a changed source preview
@@ -121,7 +121,7 @@ targets unresolved.
 Export the index with `xenoravel symbols . -o symbols.json`
 or the call graph with `xenoravel calls . -o calls.json`.
 
-![Upstream impact analysis with a resolved transitive call chain](docs/assets/impact-rc.png)
+![Upstream impact analysis with a resolved transitive call chain](https://raw.githubusercontent.com/arthurxenon/Xenoravel/main/docs/assets/impact-rc.png)
 
 
 ### CLI and Python API
@@ -157,28 +157,28 @@ print(report["cycles"])
 <details>
 <summary><strong>Overview — directory-level map</strong></summary>
 
-![Overview with directory groups and aggregated dependency links](docs/assets/overview.png)
+![Overview with directory groups and aggregated dependency links](https://raw.githubusercontent.com/arthurxenon/Xenoravel/main/docs/assets/overview.png)
 
 </details>
 
 <details>
 <summary><strong>File graph — dependencies and inspector</strong></summary>
 
-![File graph highlighting incoming and outgoing links for a selected module](docs/assets/file-graph.png)
+![File graph highlighting incoming and outgoing links for a selected module](https://raw.githubusercontent.com/arthurxenon/Xenoravel/main/docs/assets/file-graph.png)
 
 </details>
 
 <details>
 <summary><strong>Hierarchical — dependency layers</strong></summary>
 
-![Hierarchical view arranging importers above their dependencies](docs/assets/hierarchical.png)
+![Hierarchical view arranging importers above their dependencies](https://raw.githubusercontent.com/arthurxenon/Xenoravel/main/docs/assets/hierarchical.png)
 
 </details>
 
 <details>
 <summary><strong>Matrix — directed dependency matrix</strong></summary>
 
-![Matrix of directed imports with color-coded cells](docs/assets/matrix.png)
+![Matrix of directed imports with color-coded cells](https://raw.githubusercontent.com/arthurxenon/Xenoravel/main/docs/assets/matrix.png)
 
 </details>
 
@@ -188,7 +188,7 @@ print(report["cycles"])
 - **Dependency resolution:** relative imports, common Python layouts, JavaScript index modules and supported TypeScript `baseUrl` / `paths` aliases.
 - **Cycle analysis:** strongly connected components in both the full graph and the graph of potential runtime dependencies. Type-only cycles are differentiated from potential runtime cycles.
 - **File inspector:** declarations, import locations, unresolved references, incoming and outgoing links, approximate Python complexity and legacy best-effort Python call heuristics.
-- **Symbol graph (experimental):** explore statically resolved calls, construction, and other symbol relationships in Python, JavaScript and TypeScript; inspect candidates, unresolved calls, and source locations. Use [impact analysis](docs/impact.md) to trace potential callers and dependency paths.
+- **Symbol graph (experimental):** explore statically resolved calls, construction, and other symbol relationships in Python, JavaScript and TypeScript; inspect candidates, unresolved calls, and source locations. Use [impact analysis](https://github.com/arthurxenon/Xenoravel/blob/main/docs/impact.md) to trace potential callers and dependency paths.
 - **Filtering:** language, directory, tests, configuration files, type-only imports and cycles. Complete JSON reports remain intact when the visualization is filtered.
 - **Local workflow:** browser-based UI, CLI, Python API, saved local preferences and a diagnostic command for the installation environment.
 
@@ -207,7 +207,7 @@ print(report["cycles"])
 | Experimental symbol-level call resolution and graph | Best-effort (AST) | Best-effort (Tree-sitter required) |
 | CommonJS `require`, `module.exports` and `exports.name` | Not applicable | File edges and supported symbol bindings |
 
-The experimental [symbol index](docs/symbols.md) and [call graph](docs/call-graph.md), available through the Symbol Graph UI and the `symbols` and `calls` commands, support common lexical and cross-file calls in all three languages. After the symbol index is built, the UI, `/api/calls` and `xenoravel calls` report resolved, candidate and unresolved call sites from that index. Candidate sites are not counted as resolved. The ordinary file report stays at schema version 1 and its `stats.resolved_calls` field still uses the legacy Python heuristics. JS/TS files parsed with the lexical fallback are skipped by the symbol index. No compiler type inference or runtime dispatch is simulated.
+The experimental [symbol index](https://github.com/arthurxenon/Xenoravel/blob/main/docs/symbols.md) and [call graph](https://github.com/arthurxenon/Xenoravel/blob/main/docs/call-graph.md), available through the Symbol Graph UI and the `symbols` and `calls` commands, support common lexical and cross-file calls in all three languages. After the symbol index is built, the UI, `/api/calls` and `xenoravel calls` report resolved, candidate and unresolved call sites from that index. Candidate sites are not counted as resolved. The ordinary file report stays at schema version 1 and its `stats.resolved_calls` field still uses the legacy Python heuristics. JS/TS files parsed with the lexical fallback are skipped by the symbol index. No compiler type inference or runtime dispatch is simulated.
 
 ## Local-first by design
 
@@ -217,11 +217,11 @@ Xenoravel reads source text rather than executing programs or importing their mo
 
 | Document | Contents |
 | --- | --- |
-| [User guide](docs/user-guide.md) | Installation, all views, filters, report schema, configuration and limitations |
-| [Architecture](docs/architecture.md) | Internal modules, intermediate representation, analysis pipeline and extension guide |
-| [Validation](docs/validation.md) | Test coverage, benchmark methodology, observed performance and verification limits |
-| [Changelog](CHANGELOG.md) | Changes by release |
-| [Contributing](CONTRIBUTING.md) | Development setup, tests and pull request notes |
+| [User guide](https://github.com/arthurxenon/Xenoravel/blob/main/docs/user-guide.md) | Installation, all views, filters, report schema, configuration and limitations |
+| [Architecture](https://github.com/arthurxenon/Xenoravel/blob/main/docs/architecture.md) | Internal modules, intermediate representation, analysis pipeline and extension guide |
+| [Validation](https://github.com/arthurxenon/Xenoravel/blob/main/docs/validation.md) | Test coverage, benchmark methodology, observed performance and verification limits |
+| [Changelog](https://github.com/arthurxenon/Xenoravel/blob/main/CHANGELOG.md) | Changes by release |
+| [Contributing](https://github.com/arthurxenon/Xenoravel/blob/main/CONTRIBUTING.md) | Development setup, tests and pull request notes |
 
 Contributions and reproducible bug reports are welcome. To run the independent Python and JavaScript test suites after installing from source:
 
@@ -253,12 +253,12 @@ python -m pip check
 
 ## Static analysis limitations
 
-Xenoravel is an architecture exploration aid, not a compiler or a proof of correctness. Dynamic dispatch and computed imports are not fully resolved; results are approximate. A structural cycle or high degree alone is not evidence of a bug. Source files, directory exclusions, supported configuration cases and the visualization cap are documented in the [user guide](docs/user-guide.md).
+Xenoravel is an architecture exploration aid, not a compiler or a proof of correctness. Dynamic dispatch and computed imports are not fully resolved; results are approximate. A structural cycle or high degree alone is not evidence of a bug. Source files, directory exclusions, supported configuration cases and the visualization cap are documented in the [user guide](https://github.com/arthurxenon/Xenoravel/blob/main/docs/user-guide.md).
 
-Python absolute self-imports can select the wrong target when a package attribute shares a name with a submodule. See the [example and review guidance](docs/symbols.md#absolute-self-imports).
+Python absolute self-imports can select the wrong target when a package attribute shares a name with a submodule. See the [example and review guidance](https://github.com/arthurxenon/Xenoravel/blob/main/docs/symbols.md#absolute-self-imports).
 
-RC.2 passed GitHub Actions on Windows and Ubuntu with Python 3.10 and 3.14. See the [validation report](docs/validation.md) for the exact environment and test results.
+RC.2 passed GitHub Actions on Windows and Ubuntu with Python 3.10 and 3.14. See the [validation report](https://github.com/arthurxenon/Xenoravel/blob/main/docs/validation.md) for the exact environment and test results.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](https://github.com/arthurxenon/Xenoravel/blob/main/LICENSE).
